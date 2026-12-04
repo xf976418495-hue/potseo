@@ -1,0 +1,623 @@
+/* ==========================================================================
+   GLOBAL THEME SYSTEM - 全系统通用多主题色彩与排版体系
+   全站主题配置与语义颜色变量
+   默认采用雪瓷晶白亮色，兼容全矩阵各子系统，0 CPU 重绘
+   ========================================================================== */
+
+/* 默认主题：超梦幻薄荷青碧星云 (灵动微光 · 晶透碧玺 · 宇宙星空) */
+:root,
+[data-theme="mint_galaxy"],
+html[data-theme="mint_galaxy"],
+body[data-theme="mint_galaxy"] {
+  --theme-id: "mint_galaxy";
+  --theme-name: "薄荷星云";
+  --color-bg: #061922;
+  --color-surface: rgba(8, 38, 50, 0.76);
+  --color-surface-hover: rgba(12, 54, 72, 0.88);
+  --color-surface-card: rgba(6, 28, 38, 0.78);
+  --color-border: rgba(94, 234, 212, 0.25);
+  --color-border-hover: rgba(94, 234, 212, 0.65);
+  
+  --color-primary: #2dd4bf;
+  --color-primary-glow: rgba(45, 212, 191, 0.45);
+  --color-primary-gradient: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 45%, #06b6d4 100%);
+  --color-secondary: #06b6d4;
+  --color-accent: #38bdf8;
+  
+  --color-text-main: #ffffff;
+  --color-text-primary: #ffffff;
+  --color-text-sub: #ccfbf1;
+  --color-text-secondary: #99f6e4;
+  --color-text-muted: #5eead4;
+  --color-shadow: 0 16px 40px rgba(2, 14, 20, 0.65);
+  --color-shadow-sm: 0 4px 12px rgba(2, 14, 20, 0.45);
+
+  /* Subsystem Compatibility Aliases */
+  --color-bg-app: #061922;
+  --color-bg-card: rgba(6, 28, 38, 0.78);
+  --color-card-bg: rgba(6, 28, 38, 0.78);
+  --color-bg-sidebar: rgba(8, 38, 50, 0.88);
+  
+  --theme-bg-image: url('/mint_galaxy_bg.webp');
+  --theme-bg-gradient: radial-gradient(circle at 50% 12%, rgba(45, 212, 191, 0.28) 0%, rgba(6, 182, 212, 0.16) 38%, rgba(6, 25, 34, 0.76) 100%);
+}
+
+/* 2. 极简雪瓷晶白 (亮色晶透质感) */
+[data-theme="frost_pearl"],
+html[data-theme="frost_pearl"],
+body[data-theme="frost_pearl"] {
+  --theme-id: "frost_pearl";
+  --theme-name: "雪瓷晶白";
+  --color-bg: #f8fafc;
+  --color-surface: rgba(255, 255, 255, 0.88);
+  --color-surface-hover: rgba(248, 250, 252, 0.98);
+  --color-surface-card: rgba(255, 255, 255, 0.94);
+  --color-border: rgba(226, 232, 240, 0.9);
+  --color-border-hover: rgba(37, 99, 235, 0.45);
+  
+  --color-primary: #2563eb;
+  --color-primary-glow: rgba(37, 99, 235, 0.2);
+  --color-primary-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
+  --color-secondary: #0ea5e9;
+  --color-accent: #6366f1;
+  
+  --color-text-main: #0f172a;
+  --color-text-primary: #0f172a;
+  --color-text-sub: #334155;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --color-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+
+  /* Subsystem Compatibility Aliases */
+  --color-bg-app: #f8fafc;
+  --color-bg-card: rgba(255, 255, 255, 0.94);
+  --color-card-bg: rgba(255, 255, 255, 0.94);
+  --color-bg-sidebar: rgba(255, 255, 255, 0.96);
+  
+  --theme-bg-image: url('/frost_pearl_bg.webp');
+  --theme-bg-gradient: radial-gradient(circle at 50% 5%, rgba(255, 255, 255, 0.9) 0%, rgba(241, 245, 249, 0.88) 45%, rgba(226, 232, 240, 0.92) 100%);
+}
+
+/* 3. 落日熔金晚霞 (晚霞暖橘霞光) */
+[data-theme="sunset_amber"],
+html[data-theme="sunset_amber"],
+body[data-theme="sunset_amber"] {
+  --theme-id: "sunset_amber";
+  --theme-name: "落日晚霞";
+  --color-bg: #180a05;
+  --color-surface: rgba(36, 14, 8, 0.76);
+  --color-surface-hover: rgba(52, 20, 12, 0.88);
+  --color-surface-card: rgba(26, 10, 6, 0.78);
+  --color-border: rgba(251, 146, 60, 0.22);
+  --color-border-hover: rgba(251, 146, 60, 0.55);
+  
+  --color-primary: #f97316;
+  --color-primary-glow: rgba(249, 115, 22, 0.35);
+  --color-primary-gradient: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+  --color-secondary: #f43f5e;
+  --color-accent: #fbbf24;
+  
+  --color-text-main: #f8fafc;
+  --color-text-primary: #f8fafc;
+  --color-text-sub: #ffedd5;
+  --color-text-secondary: #fed7aa;
+  --color-text-muted: #fdba74;
+  --color-shadow: 0 16px 40px rgba(18, 6, 3, 0.65);
+  --color-shadow-sm: 0 4px 12px rgba(18, 6, 3, 0.45);
+
+  --color-bg-app: #180a05;
+  --color-bg-card: rgba(26, 10, 6, 0.78);
+  --color-card-bg: rgba(26, 10, 6, 0.78);
+  --color-bg-sidebar: rgba(36, 14, 8, 0.88);
+  
+  --theme-bg-image: url('/sunset_amber_bg.webp');
+  --theme-bg-gradient: radial-gradient(circle at 50% 12%, rgba(249, 115, 22, 0.22) 0%, rgba(234, 88, 12, 0.12) 40%, rgba(24, 10, 5, 0.82) 100%);
+}
+
+/* 4. 梦幻星空深蓝 */
+[data-theme="dreamy_blue"],
+html[data-theme="dreamy_blue"],
+body[data-theme="dreamy_blue"] {
+  --theme-id: "dreamy_blue";
+  --theme-name: "星空深蓝";
+  --color-bg: #061224;
+  --color-surface: rgba(10, 26, 48, 0.76);
+  --color-surface-hover: rgba(16, 38, 70, 0.88);
+  --color-surface-card: rgba(8, 20, 38, 0.78);
+  --color-border: rgba(56, 189, 248, 0.22);
+  --color-border-hover: rgba(56, 189, 248, 0.55);
+  
+  --color-primary: #38bdf8;
+  --color-primary-glow: rgba(56, 189, 248, 0.38);
+  --color-primary-gradient: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+  --color-secondary: #3b82f6;
+  --color-accent: #818cf8;
+  
+  --color-text-main: #f8fafc;
+  --color-text-primary: #f8fafc;
+  --color-text-sub: #e0f2fe;
+  --color-text-secondary: #bae6fd;
+  --color-text-muted: #7dd3fc;
+  --color-shadow: 0 16px 40px rgba(4, 12, 26, 0.65);
+  --color-shadow-sm: 0 4px 12px rgba(4, 12, 26, 0.45);
+
+  --color-bg-app: #061224;
+  --color-bg-card: rgba(8, 20, 38, 0.78);
+  --color-card-bg: rgba(8, 20, 38, 0.78);
+  --color-bg-sidebar: rgba(10, 26, 48, 0.88);
+  
+  --theme-bg-image: url('/dreamy_blue_bg.webp');
+  --theme-bg-gradient: radial-gradient(circle at 50% 12%, rgba(56, 189, 248, 0.22) 0%, rgba(37, 99, 235, 0.12) 40%, rgba(6, 18, 36, 0.82) 100%);
+}
+
+/* 5. 暮光落樱幻境 */
+[data-theme="sakura_aurora"],
+html[data-theme="sakura_aurora"],
+body[data-theme="sakura_aurora"] {
+  --theme-id: "sakura_aurora";
+  --theme-name: "暮光落樱";
+  --color-bg: #1a0a17;
+  --color-surface: rgba(38, 14, 34, 0.76);
+  --color-surface-hover: rgba(54, 20, 48, 0.88);
+  --color-surface-card: rgba(28, 10, 25, 0.78);
+  --color-border: rgba(244, 114, 182, 0.24);
+  --color-border-hover: rgba(244, 114, 182, 0.58);
+  
+  --color-primary: #f472b6;
+  --color-primary-glow: rgba(244, 114, 182, 0.38);
+  --color-primary-gradient: linear-gradient(135deg, #f472b6 0%, #c084fc 100%);
+  --color-secondary: #ec4899;
+  --color-accent: #e879f9;
+  
+  --color-text-main: #f8fafc;
+  --color-text-primary: #f8fafc;
+  --color-text-sub: #fce7f3;
+  --color-text-secondary: #fbcfe8;
+  --color-text-muted: #f472b6;
+  --color-shadow: 0 16px 40px rgba(22, 6, 19, 0.65);
+  --color-shadow-sm: 0 4px 12px rgba(22, 6, 19, 0.45);
+
+  --color-bg-app: #1a0a17;
+  --color-bg-card: rgba(28, 10, 25, 0.78);
+  --color-card-bg: rgba(28, 10, 25, 0.78);
+  --color-bg-sidebar: rgba(38, 14, 34, 0.88);
+  
+  --theme-bg-image: url('/sakura_aurora_bg.webp');
+  --theme-bg-gradient: radial-gradient(circle at 50% 12%, rgba(244, 114, 182, 0.22) 0%, rgba(192, 132, 252, 0.12) 40%, rgba(26, 10, 23, 0.82) 100%);
+}
+
+/* 6. 黑曜夜阑极客 */
+[data-theme="obsidian_dark"],
+html[data-theme="obsidian_dark"],
+body[data-theme="obsidian_dark"] {
+  --theme-id: "obsidian_dark";
+  --theme-name: "黑曜夜阑";
+  --color-bg: #090d16;
+  --color-surface: rgba(15, 21, 34, 0.8);
+  --color-surface-hover: rgba(24, 33, 52, 0.9);
+  --color-surface-card: rgba(12, 16, 27, 0.8);
+  --color-border: rgba(148, 163, 184, 0.2);
+  --color-border-hover: rgba(34, 211, 238, 0.55);
+  
+  --color-primary: #22d3ee;
+  --color-primary-glow: rgba(34, 211, 238, 0.38);
+  --color-primary-gradient: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+  --color-secondary: #0ea5e9;
+  --color-accent: #38bdf8;
+  
+  --color-text-main: #f8fafc;
+  --color-text-primary: #f8fafc;
+  --color-text-sub: #e2e8f0;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-shadow: 0 16px 40px rgba(4, 7, 14, 0.7);
+  --color-shadow-sm: 0 4px 12px rgba(4, 7, 14, 0.5);
+
+  --color-bg-app: #090d16;
+  --color-bg-card: rgba(12, 16, 27, 0.8);
+  --color-card-bg: rgba(12, 16, 27, 0.8);
+  --color-bg-sidebar: rgba(15, 21, 34, 0.9);
+  
+  --theme-bg-image: url('/obsidian_dark_bg.webp');
+  --theme-bg-gradient: radial-gradient(circle at 50% 12%, rgba(34, 211, 238, 0.18) 0%, rgba(59, 130, 246, 0.08) 40%, rgba(9, 13, 22, 0.86) 100%);
+}
+
+/* 7. 曜金暗夜 */
+[data-theme="gilded_night"] {
+  --theme-id: "gilded_night";
+  --theme-name: "曜金暗夜";
+  --color-bg: #100f0e;
+  --color-surface: rgba(29, 26, 23, 0.92);
+  --color-surface-hover: rgba(49, 42, 34, 0.96);
+  --color-surface-card: rgba(24, 22, 20, 0.95);
+  --color-border: rgba(194, 166, 127, 0.23);
+  --color-border-hover: rgba(224, 191, 141, 0.72);
+  --color-primary: #e0bf8d;
+  --color-primary-glow: rgba(224, 191, 141, 0.23);
+  --color-primary-gradient: linear-gradient(135deg, #f4dfbd 0%, #d1aa78 100%);
+  --color-secondary: #be9a69;
+  --color-accent: #f0d3a4;
+  --color-text-main: #f8f2e9;
+  --color-text-primary: #f8f2e9;
+  --color-text-sub: #e9dfd1;
+  --color-text-secondary: #c9bfb0;
+  --color-text-muted: #a99e90;
+  --color-text-on-primary: #24180f;
+  --color-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+  --color-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
+  --color-bg-app: #100f0e;
+  --color-bg-card: rgba(24, 22, 20, 0.95);
+  --color-card-bg: rgba(24, 22, 20, 0.95);
+  --color-bg-sidebar: rgba(27, 24, 21, 0.98);
+  --theme-bg-image: none;
+  --theme-bg-gradient: radial-gradient(ellipse at 65% 0%, #35281c, #171412 44%, #100f0e 74%);
+}
+
+html[data-theme="gilded_night"] {
+  color-scheme: dark;
+  accent-color: var(--color-primary);
+}
+
+html[data-theme="gilded_night"] :is(.global-nav-cta-btn, .hero-btn-primary, .btn-primary,
+  .workspace-actions .primary-btn, .sidebar .new-btn, .translation-modal .primary-btn,
+  #save-portal-settings-btn) {
+  color: var(--color-text-on-primary) !important;
+}
+
+html[data-theme="gilded_night"] .global-brand-icon {
+  color: var(--color-text-on-primary);
+}
+
+html[data-theme="gilded_night"] :is(.global-brand-icon svg, .global-nav-cta-btn svg) {
+  stroke: var(--color-text-on-primary);
+}
+
+/* 组件只消费这组语义变量；各主题通过上面的基础色板自动生成各自 UI。
+   禁止业务组件再假设“卡片一定是深色”或直接写死白字/薄荷色。 */
+:root {
+  --ui-canvas-bg: var(--color-bg);
+  --ui-panel-bg: var(--color-surface);
+  --ui-card-bg: var(--color-surface-card);
+  --ui-card-hover-bg: var(--color-surface-hover);
+  --ui-inset-bg: var(--color-surface-hover);
+  --ui-control-bg: var(--color-surface-card);
+  --ui-border: var(--color-border);
+  --ui-border-active: var(--color-border-hover);
+  --ui-title: var(--color-text-main);
+  --ui-body: var(--color-text-sub);
+  --ui-secondary: var(--color-text-secondary);
+  --ui-muted: var(--color-text-muted);
+  --ui-accent: var(--color-primary);
+  --ui-accent-soft: var(--color-primary-glow);
+  --ui-on-accent: var(--color-text-on-primary, #ffffff);
+  --ui-shadow: var(--color-shadow-sm);
+}
+
+html[data-theme="frost_pearl"] {
+  --ui-inset-bg: rgba(241, 245, 249, 0.96);
+  --ui-control-bg: rgba(255, 255, 255, 0.98);
+  --ui-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* 全局背景图层优化（0% CPU 重绘） */
+body {
+  background-color: var(--color-bg) !important;
+  color: var(--color-text-main) !important;
+  min-height: 100vh;
+  position: relative;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -999;
+  background-color: var(--color-bg);
+  background-image: var(--theme-bg-gradient), var(--theme-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
+  pointer-events: none;
+  transition: background-color 0.25s ease, background-image 0.25s ease;
+}
+
+/* 深色摄影背景叠加稳定暗幕，避免高光区域吞掉正文与渐变标题。 */
+html[data-theme-tone="dark"] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -998;
+  pointer-events: none;
+  background: rgba(2, 8, 14, 0.46);
+}
+
+html[data-theme-tone="dark"] .hero-title .gradient-text {
+  filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.78));
+}
+
+html[data-theme-tone="dark"] .hero-subtitle {
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.82);
+  font-weight: 500;
+}
+
+[data-theme-tone="dark"] :is(small, .text-muted, .theme-item-info span) {
+  font-weight: 500;
+}
+
+::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.9;
+}
+
+/* 亮色模式表单与控件适配 */
+[data-theme="frost_pearl"] input,
+[data-theme="frost_pearl"] select,
+[data-theme="frost_pearl"] textarea {
+  color: #0f172a !important;
+  background: rgba(241, 245, 249, 0.95) !important;
+}
+
+[data-theme="frost_pearl"] .btn-primary {
+  color: #ffffff !important;
+}
+
+[data-theme="frost_pearl"] .btn-secondary:hover,
+[data-theme="frost_pearl"] .btn-outline-primary:hover {
+  color: var(--color-text-main) !important;
+}
+
+/* ReelMe 快攻系统仍含为暗色卡片设计的白色内联文案。
+   亮色主题下保留深色卡片承载内容，避免白字落到浅色卡片上。 */
+html[data-theme="frost_pearl"] .card-glass {
+  --text-main: #ffffff;
+  --text-muted: #e2e8f0;
+  --text-dim: #cbd5e1;
+  background: rgba(30, 41, 59, 0.92) !important;
+  border-color: rgba(71, 85, 105, 0.72) !important;
+  color: #f8fafc;
+}
+
+html[data-theme="frost_pearl"] .card-glass :is(input, select, textarea) {
+  color: #f8fafc !important;
+  background: rgba(15, 23, 42, 0.78) !important;
+}
+
+html[data-theme="frost_pearl"] .section-heading h2,
+html[data-theme="frost_pearl"] .main-content-scroll > div > h1 {
+  color: var(--color-text-main) !important;
+}
+
+html[data-theme="frost_pearl"] .section-heading > span {
+  color: var(--color-text-secondary) !important;
+}
+
+/* Floating theme and help controls */
+#potseo-utility-dock {
+  position: fixed;
+  top: var(--utility-top, 45%);
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 9997;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+
+#potseo-utility-dock:not(:has(.global-theme-float-btn, #potseo-help-widget)) {
+  display: none;
+}
+
+.global-theme-float-btn,
+#potseo-help-widget,
+.utility-drag-handle {
+  display: grid;
+  place-items: center;
+  background: var(--ui-card-bg, var(--color-surface));
+  color: var(--ui-accent, var(--color-primary));
+  border: 1px solid var(--ui-border, var(--color-border));
+  border-radius: 50%;
+  box-shadow: var(--ui-shadow, var(--color-shadow-sm));
+  text-decoration: none;
+}
+
+.global-theme-float-btn,
+#potseo-help-widget {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+}
+
+body > #potseo-help-widget {
+  position: fixed;
+  top: 50%;
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 9997;
+}
+
+.global-theme-float-btn svg,
+#potseo-help-widget svg {
+  width: 19px;
+  height: 19px;
+}
+
+.utility-drag-handle {
+  width: 30px;
+  height: 24px;
+  padding: 0;
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.utility-drag-handle.dragging {
+  cursor: grabbing;
+}
+
+.utility-drag-handle svg {
+  width: 17px;
+  height: 17px;
+}
+
+.global-theme-float-btn:hover,
+.global-theme-float-btn[aria-expanded="true"],
+#potseo-help-widget:hover,
+.utility-drag-handle:hover {
+  background: var(--ui-card-hover-bg, var(--color-surface-hover));
+  border-color: var(--ui-border-active, var(--color-border-hover));
+}
+
+.global-theme-float-btn:focus-visible,
+#potseo-help-widget:focus-visible,
+.utility-drag-handle:focus-visible {
+  outline: 2px solid var(--ui-accent, var(--color-primary));
+  outline-offset: 2px;
+}
+
+.utility-position-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.global-theme-palette-modal {
+  position: fixed;
+  top: clamp(12px, var(--utility-top, 45%), max(12px, calc(100dvh - 448px)));
+  right: calc(max(10px, env(safe-area-inset-right)) + 52px);
+  width: min(300px, calc(100% - 76px));
+  max-height: min(436px, calc(100dvh - 24px));
+  box-sizing: border-box;
+  background: var(--ui-panel-bg, var(--color-surface));
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: var(--color-shadow);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: themeModalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes themeModalIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.theme-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 10px;
+}
+
+.theme-modal-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-main);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-modal-title svg {
+  width: 15px;
+  height: 15px;
+  stroke: var(--color-primary);
+}
+
+.theme-grid-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.theme-item-card {
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  color: var(--ui-title, var(--color-text-main));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-item-card:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-hover);
+  transform: translateX(2px);
+}
+
+.theme-item-card.active {
+  border-color: var(--color-primary);
+  background: var(--color-surface-hover);
+  box-shadow: 0 0 12px var(--color-primary-glow);
+}
+
+.theme-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-color-preview-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.theme-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.theme-item-info strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+.theme-item-info span {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.theme-active-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.theme-active-tag svg {
+  width: 12px;
+  height: 12px;
+  stroke: var(--color-primary);
+}

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全站内容与 GEO 健检系统 — PotSEO 内容增长中枢</title>
+  <link rel="stylesheet" href="/global-theme.css" />
+  <link rel="stylesheet" href="/global-header.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="/global-theme.js"></script>
+</head>
+<body>
+  <script src="/global-header.js"></script>
+
+  <!-- 模块子工具栏（切换历史报告 / 新建巡检 / 导出 CSV / 主站模型状态） -->
+  <div class="hc-subbar">
+    <div class="hc-subbar-inner">
+      <div class="hc-subbar-left">
+        <div class="hc-module-badge">
+          <span class="hc-pulse-dot"></span>
+          <span>全站内容与 GEO 健检</span>
+        </div>
+        <div class="scan-switcher">
+          <select id="scanSelect" title="切换历史健检报告"></select>
+          <button id="deleteScanBtn" class="icon-btn" title="删除当前报告" aria-label="删除当前报告">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hc-subbar-right">
+        <button id="openGlobalModelBtn" type="button" class="hc-model-chip" title="点击配置或切换 PotSEO 主站全局大模型">
+          <span id="hcApiDot" class="status-dot warn"></span>
+          <span id="hcModelLabel">主站模型：读取中...</span>
+        </button>
+        <button id="exportCsvBtn" type="button" class="btn btn-outline">导出 CSV 报表</button>
+        <button id="openNewScanBtn" type="button" class="btn btn-primary">+ 新建全站健检</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="hc-container">
+    <!-- 新建健检任务向导面板 -->
+    <section id="newScanPanel" class="wizard-panel hidden">
+      <div class="wizard-header">
+        <div>
+          <h2>新建网站内容与 GEO 健检任务</h2>
+          <p>支持线上域名 / Sitemap 自动发现全站文章，或手动批量粘贴 URL 与上传本地 HTML / Markdown 文稿</p>
+        </div>
+        <button id="closeNewScanBtn" type="button" class="icon-btn" title="收起面板">✕</button>
+      </div>
+
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="sitemap">线上 Sitemap / 域名自动发现（推荐）</button>
+        <button type="button" class="tab-btn" data-tab="urls">手动粘贴 URL 列表</button>
+        <button type="button" class="tab-btn" data-tab="upload">上传本地 HTML / Markdown</button>
+      </div>
+
+      <!-- Tab 1: Sitemap / Domain -->
+      <div class="tab-pane active" id="tab-sitemap">
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label>网站主域名或 Sitemap XML 地址</label>
+            <input id="discoverTarget" type="text" placeholder="例如：https://potseo.com 或 https://example.com/sitemap.xml" />
+          </div>
+          <div class="form-group flex-1">
+            <label>页面类型范围</label>
+            <select id="pageScopeSelect">
+              <option value="articles" selected>仅文章 / 博客页（推荐）</option>
+              <option value="landing">仅产品 / 工具落地页</option>
+              <option value="all">全站所有页面（文章+落地页）</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label>目标语种 / 站点分区</label>
+            <select id="targetLangSelect">
+              <option value="en" selected>英文 / 默认主站 (en + 根目录)</option>
+              <option value="zh">中文分区 (/zh /zh-cn /zh-tw)</option>
+              <option value="zh-cn">仅简体中文 (/zh /zh-cn)</option>
+              <option value="zh-tw">仅繁体中文 (/zh-tw /zh-hk)</option>
+              <option value="ja">日语分区 (/ja)</option>
+              <option value="ko">韩语分区 (/ko)</option>
+              <option value="de">德语分区 (/de)</option>
+              <option value="fr">法语分区 (/fr)</option>
+              <option value="es">西班牙语分区 (/es)</option>
+              <option value="pt">葡萄牙语分区 (/pt)</option>
+              <option value="root_only">仅无语种前缀根路径</option>
+              <option value="all">不限语种（全站所有语言）</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label>扫描数量上限</label>
+            <select id="scanLimitSelect">
+              <option value="25" selected>前 25 篇（推荐）</option>
+              <option value="10">前 10 篇（快速试跑）</option>
+              <option value="50">前 50 篇</option>
+              <option value="100">前 100 篇</option>
+              <option value="300">前 300 篇</option>
+              <option value="all">全部匹配页面</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>额外包含路径词（选填）</label>
+            <input id="includeKeyword" type="text" placeholder="留空自动按页面类型识别" />
+          </div>
+          <div class="form-group flex-2">
+            <label>排除非内容路径词（逗号分隔）</label>
+            <input id="excludeKeyword" type="text" value="tag, category, author, page/, /assets, privacy-policy, terms, acceptable-use" />
+          </div>
+          <div class="form-group form-action-end">
+            <button id="discoverBtn" type="button" class="btn btn-secondary">预览匹配列表</button>
+          </div>
+        </div>
+
+        <div id="discoverResultBox" class="discover-box hidden">
+          <div id="detectedLocalesBar" class="detected-locales-bar hidden"></div>
+          <div class="discover-toolbar">
+            <div class="discover-meta">
+              <span id="discoverSourceBadge" class="badge-tag">Sitemap</span>
+              <span id="discoverStatsText">共发现 0 篇页面</span>
+            </div>
+            <div class="discover-actions">
+              <span class="quick-label">快捷抽检：</span>
+              <button type="button" class="chip-btn" data-limit="10">前 10 篇</button>
+              <button type="button" class="chip-btn" data-limit="25">前 25 篇</button>
+              <button type="button" class="chip-btn" data-limit="50">前 50 篇</button>
+              <button type="button" class="chip-btn" data-limit="all">全选</button>
+              <button type="button" class="chip-btn" data-limit="none">清空</button>
+            </div>
+          </div>
+          <div id="discoveredUrlList" class="url-checklist"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Manual URLs -->
+      <div class="tab-pane" id="tab-urls">
+        <div class="form-group">
+          <label>每行粘贴一个网页 URL（已输入 <strong id="manualUrlCount">0</strong> 个）</label>
+          <textarea id="manualUrlsInput" rows="6" placeholder="https://example.com/blog/post-1&#10;https://example.com/blog/post-2"></textarea>
+        </div>
+      </div>
+
+      <!-- Tab 3: Local Upload -->
+      <div class="tab-pane" id="tab-upload">
+        <div class="upload-dropzone" id="uploadDropzone">
+          <input id="fileUploadInput" type="file" multiple accept=".html,.htm,.md,.markdown" />
+          <p class="upload-title">点击选择或拖拽本地 <code>.html</code> / <code>.md</code> 文件到此处</p>
+          <p class="upload-sub" id="uploadFileStats">尚未选择文件</p>
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <div class="wizard-options">
+          <input id="scanTitleInput" type="text" class="scan-title-input" placeholder="报告备注名称（选填，留空自动按域名生成）" />
+          <div class="wizard-checks-row">
+            <label class="checkbox-label">
+              <input id="useAiCheckbox" type="checkbox" checked />
+              <span>启用主站大模型执行「GEO 编辑评分」（不勾选则仅秒跑「技术证据 + 待核验项」，零 Token 消耗）</span>
+            </label>
+            <label class="checkbox-label">
+              <input id="strictH1Checkbox" type="checkbox" checked />
+              <span>严格单 H1 检查</span>
+            </label>
+          </div>
+        </div>
+        <button id="startScanBtn" type="button" class="btn btn-primary btn-lg">开始执行健检</button>
+      </div>
+    </section>
+
+    <!-- 实时任务进度条 -->
+    <section id="progressBanner" class="progress-banner hidden">
+      <div class="progress-top">
+        <div class="progress-title-group">
+          <span class="spinner"></span>
+          <strong id="progressStatusText">正在执行全站健检...</strong>
+          <span id="progressCountText" class="mono">0 / 0</span>
+        </div>
+        <button id="cancelScanBtn" type="button" class="btn btn-outline btn-sm">停止任务</button>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+      </div>
+      <div id="progressCurrentUrl" class="progress-url">准备抓取中...</div>
+    </section>
+
+    <!-- 全站内容健检主看板 -->
+    <section id="reportSection" class="report-board">
+      <div class="report-header">
+        <div>
+          <h1 class="report-main-title">全站内容与 GEO 健检摘要</h1>
+          <p class="report-subtitle">
+            保留灯号、分数分布与单篇右侧诊断抽屉，并将 <strong>GEO 编辑评分</strong>、<strong>技术证据</strong> 与 <strong>待核验项</strong> 严格拆分：无出处统计数字不再加分，HTTP 抓取正常不再与搜索引擎实际收录混为一谈。
+          </p>
+        </div>
+        <div class="report-meta-group">
+          <span id="reportCitabilityPill" class="report-citability-pill mono">GEO 段落提取均分 0 / 100</span>
+          <div id="reportMetaInfo" class="report-meta-pill"></div>
+        </div>
+      </div>
+
+      <!-- 4 大核心指标卡 -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiCountLabel">判读页面</div>
+          <div class="kpi-value-row">
+            <span id="kpiTotalArticles" class="kpi-num neutral">0</span>
+            <span class="kpi-unit">篇</span>
+          </div>
+          <div id="kpiCrawlSub" class="kpi-sub-hint">抓取正常 0 篇（非实际收录数）</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">GEO 编辑均分</div>
+          <div class="kpi-value-row">
+            <span id="kpiAvgScore" class="kpi-num fix">0</span>
+            <span class="kpi-unit mono">/ 100</span>
+          </div>
+          <div class="kpi-sub-hint">不含孤立统计数字堆砌加分</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">编辑通过比例 (&ge;64)</div>
+          <div class="kpi-value-row">
+            <span id="kpiPassRate" class="kpi-num pass">0</span>
+            <span class="kpi-unit mono">%</span>
+          </div>
+          <div id="kpiTechSub" class="kpi-sub-hint">技术证据平均达标 0 / 9 项</div>
+        </div>
+
+        <div class="kpi-card clickable-card" id="kpiFixCard" title="点击筛选需优先改稿的文章">
+          <div class="kpi-label">建议优先改稿 (&le;37)</div>
+          <div class="kpi-value-row">
+            <span id="kpiFixCount" class="kpi-num fix">0</span>
+            <span class="kpi-unit">篇</span>
+          </div>
+          <div id="kpiVerifySub" class="kpi-sub-hint">全站共 0 项待人工核验</div>
+        </div>
+      </div>
+
+      <div id="basicOnlyNotice" class="info-banner hidden">
+        当前报告为「仅技术证据与待核验项（未开启 AI）」模式，GEO 编辑评分分布已隐藏；您可在下方查看客观技术检查与待核验清单，或打开右侧抽屉对单篇补跑 AI 评分。
+      </div>
+
+      <!-- ==================== 板块一：GEO 编辑评分 ==================== -->
+      <div id="aiChartsBlock" class="pillar-panel pillar-editorial">
+        <div class="pillar-header">
+          <div>
+            <span class="pillar-tag editorial">维度一 · GEO 编辑评分</span>
+            <h2 class="pillar-title">Google 10 题内容自评与章节可提取度</h2>
+          </div>
+          <span class="pillar-note">评分基于开门见山结论、实操深度与具名溯源；未注明来源的数字不计加分</span>
+        </div>
+
+        <!-- 灯号分布 -->
+        <div class="section-block">
+          <h3 class="section-heading">灯号分布</h3>
+          <div class="stacked-bar" id="lightStackedBar"></div>
+          <div class="light-legend">
+            <button type="button" class="legend-item" data-filter-light="fix_first">
+              <span class="legend-sq fix"></span>
+              <span id="legendFixText">先改 0 篇（0%）</span>
+            </button>
+            <button type="button" class="legend-item" data-filter-light="watch">
+              <span class="legend-sq watch"></span>
+              <span id="legendWatchText">留意 0 篇（0%）</span>
+            </button>
+            <button type="button" class="legend-item" data-filter-light="pass">
+              <span class="legend-sq pass"></span>
+              <span id="legendPassText">通过 0 篇（0%）</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 分数分布直方图 -->
+        <div class="section-block">
+          <h3 class="section-heading">分数分布</h3>
+          <div class="histogram-wrap">
+            <div class="histogram-area" id="histogramArea">
+              <div class="threshold-line" style="left: 38%;">
+                <span class="threshold-label">先改 &le; 37</span>
+              </div>
+              <div class="threshold-line" style="left: 64%;">
+                <span class="threshold-label">通过 &ge; 64</span>
+              </div>
+              <div class="histogram-bars" id="histogramBars"></div>
+            </div>
+            <div class="histogram-axis" id="histogramAxis"></div>
+          </div>
+        </div>
+
+        <!-- 做得好的地方 & 最需要加强 -->
+        <div class="section-block two-col-insights" style="margin-bottom: 0;">
+          <div class="insight-col">
+            <h3 class="section-heading">做得好的地方</h3>
+            <div id="strengthsContainer" class="insight-list"></div>
+          </div>
+          <div class="insight-col">
+            <div class="heading-with-link">
+              <h3 class="section-heading">最需要加强</h3>
+              <button type="button" id="toggleAllQuestionsBtn" class="text-btn">展开全部 10 题得分</button>
+            </div>
+            <div id="weaknessesContainer" class="insight-list"></div>
+          </div>
+        </div>
+
+        <div id="allQuestionsPanel" class="all-questions-panel hidden">
+          <div class="all-q-title">Google 10 个内容自评问题全站统计（点击任意题目可在下方筛选失分文章）</div>
+          <div id="allQuestionsGrid" class="all-q-grid"></div>
+        </div>
+      </div>
+
+      <!-- ==================== 板块二：技术证据 ==================== -->
+      <div class="pillar-panel pillar-tech">
+        <div class="pillar-header">
+          <div>
+            <span class="pillar-tag tech">维度二 · 技术证据</span>
+            <h2 class="pillar-title">页面 HTML / Schema 硬指标与站点爬虫准入信号</h2>
+          </div>
+          <span class="pillar-note">100% 程序确定性检测 · 注：HTTP 200 与无 noindex 仅代表「允许抓取」，不等同于实际收录</span>
+        </div>
+
+        <div class="section-block" style="margin-bottom: 20px;">
+          <h3 class="section-heading">单页 HTML 与结构化技术证据（9 项，点击可筛选未达标页面）</h3>
+          <div id="basicChecksGrid" class="basic-grid"></div>
+        </div>
+
+        <div id="siteGeoSection" class="site-geo-subsection hidden">
+          <h3 class="section-heading">站点级 AI 爬虫与协议信号（robots.txt / llms.txt）</h3>
+          <div id="cloudflareTrapAlert" class="cf-alert hidden">
+            <strong>⚠️ 检测到 Cloudflare 托管 robots.txt 自动拦截块（# BEGIN Cloudflare Managed content）！</strong>
+            <span>Cloudflare 可能默认拦截了 GPTBot、ClaudeBot 等主流 AI 搜索爬虫。若希望内容被 AI 搜索抓取引用，请前往 Cloudflare「安全性 → Bot 流量」核查 AI 爬虫策略。</span>
+          </div>
+          <div id="siteGeoCards" class="site-geo-cards"></div>
+          <div id="siteCrawlerBadges" class="crawler-badges-wrap"></div>
+        </div>
+      </div>
+
+      <!-- ==================== 板块三：待核验项 ==================== -->
+      <div class="pillar-panel pillar-verify">
+        <div class="pillar-header">
+          <div>
+            <span class="pillar-tag verify">维度三 · 待核验项</span>
+            <h2 class="pillar-title">需人工或 GSC 交叉核验的风险与证据清单</h2>
+          </div>
+          <span class="pillar-note">将外部索引状态、无出处数字及实测补料单独列出，避免机器误判高分或假性收录</span>
+        </div>
+
+        <div id="verificationOverviewCards" class="verify-summary-grid"></div>
+      </div>
+    </section>
+
+    <!-- 单篇文章健检明细列表 -->
+    <section class="articles-section" id="articlesSection">
+      <div class="articles-header">
+        <h2 class="section-heading">单篇文章三栏诊断明细</h2>
+        <div id="activeFilterChip" class="active-filter-chip hidden">
+          <span id="activeFilterText"></span>
+          <button type="button" id="clearSpecialFilterBtn">✕ 清除筛选</button>
+        </div>
+      </div>
+
+      <div class="articles-toolbar">
+        <div class="filter-pills">
+          <button type="button" class="pill active" data-light="all">全部 <span id="pillCountAll" class="mono">0</span></button>
+          <button type="button" class="pill" data-light="fix_first">先改 (&le;37) <span id="pillCountFix" class="mono">0</span></button>
+          <button type="button" class="pill" data-light="watch">留意 (38–63) <span id="pillCountWatch" class="mono">0</span></button>
+          <button type="button" class="pill" data-light="pass">通过 (&ge;64) <span id="pillCountPass" class="mono">0</span></button>
+          <button type="button" class="pill" data-light="has_unverified_stats">含无出处数字 <span id="pillCountUnverified" class="mono">0</span></button>
+          <button type="button" class="pill" data-light="error">抓取异常 <span id="pillCountErr" class="mono">0</span></button>
+        </div>
+        <div class="search-sort-group">
+          <input id="articleSearchInput" type="text" placeholder="搜索文章标题或 URL..." />
+          <select id="articleSortSelect">
+            <option value="score_asc">按 GEO 编辑总分：从低到高（优先改）</option>
+            <option value="score_desc">按 GEO 编辑总分：从高到低</option>
+            <option value="verify_desc">按待核验项数量：从多到少</option>
+            <option value="tech_asc">按技术证据缺项：从多到少</option>
+            <option value="cit_asc">按段落提取度：从低到高</option>
+            <option value="id_asc">按扫描顺序</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="articles-table">
+          <thead>
+            <tr>
+              <th style="width: 112px;">GEO 编辑评分</th>
+              <th style="width: 102px;">段落提取度</th>
+              <th>文章标题、网址与抓取信号</th>
+              <th style="width: 132px;">技术证据 (9项)</th>
+              <th style="width: 165px;">待核验项</th>
+              <th style="width: 195px;">主要编辑短板</th>
+              <th style="width: 96px; text-align: right;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="articlesTableBody"></tbody>
+        </table>
+      </div>
+      <div id="paginationBar" class="pagination-bar"></div>
+    </section>
+  </main>
+
+  <!-- 右侧滑出诊断与改稿面板 -->
+  <div id="drawerBackdrop" class="backdrop hidden"></div>
+  <aside id="articleDrawer" class="drawer hidden">
+    <div class="drawer-header">
+      <div style="flex: 1; min-width: 0;">
+        <div id="drawerBadgeRow" class="drawer-badges"></div>
+        <h3 id="drawerTitle" class="drawer-title">文章标题</h3>
+        <a id="drawerUrl" href="#" target="_blank" rel="noopener" class="drawer-url"></a>
+        <div id="drawerWorkbenchBar" class="drawer-workbench-bar">
+          <button id="sendToWriterBtn" type="button" class="btn btn-primary btn-sm">✍️ 送入写作台改稿</button>
+          <button id="genRewriteBtn" type="button" class="btn btn-secondary btn-sm">✨ 生成原语种改写稿</button>
+          <button id="copyPromptBtn" type="button" class="btn btn-outline btn-sm">📋 复制改稿指令</button>
+          <button id="openExportModalBtn" type="button" class="btn btn-outline btn-sm">📥 导出报告</button>
+          <button id="recheckArticleBtn" type="button" class="btn btn-outline btn-sm">🔄 重新检测本篇</button>
+        </div>
+        <div id="drawerSectionTabs" class="drawer-section-tabs">
+          <button type="button" class="drawer-sec-tab active" data-dsec="all">全部三栏视图</button>
+          <button type="button" class="drawer-sec-tab" data-dsec="editorial">📐 GEO 编辑评分</button>
+          <button type="button" class="drawer-sec-tab" data-dsec="tech">🛠️ 技术证据</button>
+          <button type="button" class="drawer-sec-tab" data-dsec="verify">🔍 待核验项 <span id="drawerVerifyCountBadge" class="mono">0</span></button>
+          <button type="button" class="drawer-sec-tab" data-dsec="pruning">✂️ 内容精简诊断</button>
+        </div>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="icon-btn" title="关闭面板">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- 按项导出单篇诊断报告弹窗 -->
+  <div id="exportReportModal" class="export-modal-backdrop hidden">
+    <div class="export-modal-card" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+      <div class="export-modal-head">
+        <div>
+          <h3 id="exportModalTitle">📥 按项导出单篇诊断报告</h3>
+          <p id="exportModalSub" class="export-modal-sub">自由勾选需要发给客户、编辑或技术的诊断模块</p>
+        </div>
+        <button id="closeExportModalBtn" type="button" class="icon-btn" title="关闭">✕</button>
+      </div>
+
+      <div class="export-presets">
+        <span>快捷场景：</span>
+        <button type="button" class="export-preset-btn" data-preset="all">全部已有模块</button>
+        <button type="button" class="export-preset-btn" data-preset="editor">发给编辑改稿</button>
+        <button type="button" class="export-preset-btn" data-preset="tech">发给技术修代码</button>
+        <button type="button" class="export-preset-btn" data-preset="pruning">仅内容精简诊断</button>
+      </div>
+
+      <div id="exportSectionChecklist" class="export-checklist"></div>
+
+      <div class="export-modal-actions">
+        <button id="doExportWordBtn" type="button" class="btn btn-primary">📄 导出 Word (.doc)</button>
+        <button id="doExportPdfBtn" type="button" class="btn btn-secondary">🖨️ 导出 / 打印 PDF</button>
+        <button id="doExportMdBtn" type="button" class="btn btn-outline">📝 导出 Markdown (.md)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/help-widget.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

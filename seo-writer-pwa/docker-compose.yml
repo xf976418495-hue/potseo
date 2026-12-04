@@ -1,0 +1,9 @@
+services:
+  seo-writer:
+    build: .
+    container_name: seo-writer-app
+    ports:
+      - "3000:3000"
+    restart: always
+    environment:
+      - PORT=3000

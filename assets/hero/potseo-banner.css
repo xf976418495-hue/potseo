@@ -1,0 +1,368 @@
+/* ============================================================================
+ * PotSEO Seamless Hero Banner — Native Integration Stylesheet
+ * 100% inherits potseo.com global-theme.css variables (--color-primary, --color-bg,
+ * --color-surface, --color-border, --color-text-main, --color-primary-gradient)
+ * Zero standalone theme pickers; seamless CSS mask feathering into page background.
+ * ============================================================================ */
+
+.ps-hero-band {
+  position: relative;
+  width: 100%;
+  min-height: clamp(430px, 52vh, 520px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* WebGL2 Ambient Canvas Layer — feathered smoothly at bottom so body::before shows through seamlessly */
+.ps-hero-webgl-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+}
+
+.ps-cinema-hero {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-text-main);
+  user-select: none;
+}
+
+.ps-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+/* Graceful fallback if WebGL2 is unavailable */
+.ps-fallback-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  background:
+    radial-gradient(60% 60% at 50% 35%, color-mix(in srgb, var(--color-primary) 20%, transparent), transparent 72%),
+    radial-gradient(45% 50% at 80% 70%, color-mix(in srgb, var(--color-accent, var(--color-primary)) 16%, transparent), transparent 70%);
+}
+.ps-cinema-hero.is-fallback .ps-fallback-bg { display: block; }
+.ps-cinema-hero.is-fallback .ps-stage { display: none; }
+
+/* Subtle readability halo behind centered copy (adaptive for light & dark themes) */
+.ps-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 58% at 50% 45%,
+    color-mix(in srgb, var(--color-bg) 52%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg) 16%, transparent) 55%,
+    transparent 85%
+  );
+}
+
+html[data-theme-tone="light"] .ps-scrim {
+  background: radial-gradient(
+    ellipse 64% 58% at 50% 45%,
+    rgba(248, 250, 252, 0.72) 0%,
+    rgba(248, 250, 252, 0.28) 54%,
+    transparent 82%
+  );
+}
+
+/* Hide standalone HUD in seamless ambient mode */
+.ps-cinema-hero.is-mode-ambient .ps-hud {
+  display: none;
+}
+
+/* ============================================================================
+ * ACT 04 INTERACTIVE SPLIT-CURTAIN OVERLAY (Positioned cleanly away from copy)
+ * ============================================================================ */
+.ps-split-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.ps-cinema-hero.is-split-act .ps-split-overlay {
+  opacity: 1;
+}
+
+.ps-split-badge {
+  position: absolute;
+  top: 22px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--color-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  pointer-events: none;
+}
+.ps-split-badge span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-text-main);
+}
+.ps-split-badge small {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+.ps-split-left {
+  left: clamp(16px, 3vw, 40px);
+}
+.ps-split-right {
+  right: clamp(16px, 3vw, 40px);
+  text-align: right;
+  border-color: var(--color-border-hover);
+}
+.ps-split-right span {
+  color: var(--color-primary);
+}
+
+.ps-split-handle {
+  all: unset;
+  position: absolute;
+  top: 76%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 14;
+  cursor: ew-resize;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.ps-cinema-hero.is-split-act .ps-split-handle {
+  pointer-events: auto;
+}
+
+.ps-split-knob {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-primary);
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 22px var(--color-primary-glow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ps-split-handle:hover .ps-split-knob,
+.ps-cinema-hero.is-dragging-split .ps-split-knob {
+  transform: scale(1.12);
+  box-shadow: 0 8px 28px var(--color-primary-glow);
+}
+
+.ps-split-hint {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-sub);
+  white-space: nowrap;
+  box-shadow: var(--color-shadow-sm);
+}
+
+/* ============================================================================
+ * FOREGROUND HERO CONTENT (Native potseo.com Typography & CTA)
+ * ============================================================================ */
+.ps-hero-inner {
+  position: relative;
+  z-index: 10;
+  max-width: 1280px;
+  width: 100%;
+  margin: auto;
+  padding: clamp(44px, 7vh, 72px) 24px 18px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ps-hero-inner a,
+.ps-hero-inner button {
+  pointer-events: auto;
+}
+
+/* Subtle live scene indicator inside the native pill badge */
+.ps-scene-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 8px var(--color-primary);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ps-hero-scene-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  transition: opacity 0.28s ease;
+}
+.ps-hero-scene-caption.is-swapping,
+.ps-hero-scene-caption.is-hidden-for-split {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ============================================================================
+ * BOTTOM GLASS CAPSULE RAIL (Subtle 4-Act Switcher Matching Site Glass Cards)
+ * ============================================================================ */
+.ps-hero-rail-wrap {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px 26px;
+  pointer-events: none;
+}
+
+.ps-capsule-rail {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--color-shadow-sm);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ps-capsule-btn {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.ps-capsule-btn:hover {
+  color: var(--color-text-main);
+  background: var(--color-surface-hover);
+}
+
+.ps-capsule-btn.is-active {
+  color: var(--color-primary);
+  background: var(--color-surface-hover);
+}
+
+.ps-capsule-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  opacity: 0.72;
+}
+.ps-capsule-btn.is-active .ps-capsule-num {
+  opacity: 1;
+}
+
+.ps-capsule-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.ps-capsule-btn.is-active .ps-capsule-bar {
+  opacity: 0.9;
+}
+
+.ps-capsule-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--color-border);
+  margin: 0 2px;
+}
+
+.ps-capsule-pause {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+.ps-capsule-pause:hover {
+  color: var(--color-primary);
+  background: var(--color-surface-hover);
+}
+.ps-capsule-pause svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 768px) {
+  .ps-hero-band {
+    min-height: 440px;
+  }
+  .ps-split-badge {
+    top: 12px;
+    padding: 5px 10px;
+  }
+  .ps-split-badge small {
+    display: none;
+  }
+  .ps-capsule-btn {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+  .ps-capsule-num {
+    display: none;
+  }
+}

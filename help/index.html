@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PotSEO 各模块白话使用说明、常见玩法和问题排查">
+  <title>使用帮助中心 - PotSEO</title>
+  <link rel="stylesheet" href="/global-theme.css">
+  <link rel="stylesheet" href="/help/styles.css">
+  <script src="/global-theme.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">🚀 PotSEO 帮助中心</a>
+    <nav class="top-actions"><a href="/">返回工作台</a><a href="/writer/">直接去写文章</a></nav>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">不会用没关系 · 按目标找工具</div>
+    <h1>别研究按钮，照着做就行</h1>
+    <p>这里不讲复杂术语，只告诉你：想完成什么事情、该进哪个模块、按什么顺序点。第一次使用建议先看“5 分钟上手”。</p>
+    <div class="search-wrap"><input id="help-search" type="search" placeholder="搜索：询盘倒推、写文章、全站健检、GSC提权、剪视频、提示词……" aria-label="搜索帮助内容"></div>
+  </section>
+
+  <div class="layout">
+    <aside class="toc">
+      <strong>快速目录</strong>
+      <a href="#start">🚀 5 分钟上手</a>
+      <a href="#seo-planner">🎯 询盘倒推布局</a>
+      <a href="#writer">✍️ 智能写作与词库</a>
+      <a href="#health">🛡️ 全站内容健检</a>
+      <a href="#gsc-boost">📈 GSC 流量提权</a>
+      <a href="#media">🎬 图片与剪辑</a>
+      <a href="#prompt">🎨 提示词反推</a>
+      <a href="#faq">🧯 常见问题</a>
+    </aside>
+
+    <main>
+      <div id="empty-search" class="empty-search">没搜到对应说明。可以换成更短的词，例如“倒推”“健检”“剪辑”“API”“保存”。</div>
+
+      <section id="start" class="help-section" data-search>
+        <h2>🚀 第一次用：5 分钟上手</h2>
+        <p class="lead">先看你想干什么，不需要把所有模块都学一遍。</p>
+        <div class="quick-grid">
+          <article class="quick-card"><h3>我想算清要建多少页拿询盘/订单</h3><p>进“询盘倒推”，选 B 端询盘或 C 端订单，上传词库与 GSC，看红黄绿四道闸门与建页清单。</p></article>
+          <article class="quick-card"><h3>我想写文章或导入流量词</h3><p>进“智能写作”，左侧可切换双模写作/AI 协作者与 GSC & Semrush 词库。</p></article>
+          <article class="quick-card"><h3>我想给现有网站做体检</h3><p>进“全站健检”，输入域名自动查技术证据、GEO 编辑评分与待核验项。</p></article>
+          <article class="quick-card"><h3>我想剪视频/处理图片</h3><p>进“媒体工坊”，直接选压缩、裁剪、拼接、画中画或去水印。</p></article>
+          <article class="quick-card"><h3>我想看图反推提示词</h3><p>进“提示词反推”，配置多模态 AI，上传图片/视频，复制生成的中英文提示词。</p></article>
+          <article class="quick-card"><h3>AI 按钮点了没反应</h3><p>先点顶部导航栏的“API 配置”，填服务商、模型和 API Key，全站各模块自动共用。</p></article>
+        </div>
+        <div class="warning"><strong>先记住：</strong>测算方案、文章、健检报告、关键词和设置主要保存在当前浏览器本地。换电脑、换浏览器或清理缓存前，请及时导出重要内容。</div>
+      </section>
+
+      <section id="seo-planner" class="help-section" data-search>
+        <h2>🎯 询盘倒推布局（SEO 倒推测算台）</h2>
+        <p class="lead">适合在立项或做季度规划时，从“每月要多少有效询盘（B端）或电商订单（C端）”往回算：SEO 到底能不能吃下、要建哪几页、先改哪些老页。</p>
+        <ol class="steps">
+          <li>在左侧切换<strong>“B 端 · 有效询盘”</strong>或<strong>“C 端 · 电商订单”</strong>，填写目标、当前非品牌基线、目标月份与每月能上线的页面产能。</li>
+          <li>上传<strong>关键词库 CSV</strong>（5118 / Ahrefs / Semrush 均可）、<strong>GSC 表现 CSV</strong> 与 <strong>Sitemap</strong>（也可以点顶部“同步写作台词库”，或输入域名点“抓取 Sitemap”在线获取）。</li>
+          <li>右侧会自动跑完<strong>市场天花板、内容供给、时间产能、经济性</strong>四道红黄绿闸门，并用瀑布流先吃满高转化的 L1 词，再看是否需要 L2/L3 或其他渠道补位。</li>
+          <li>在“需要新建的页面架构”中查看按 URL 目录分组的具体页面（含 P0 错配急建页），点<strong>“✍️ 送入写作台”</strong>即可带着聚合长尾词简报直接开写，或导出 Markdown / JSON 规划书用于汇报。</li>
+        </ol>
+        <div class="tip"><strong>省页小技巧：</strong>如果时间闸门亮红灯，先看报告里的“杠杆推演与参数敏感性”——把 L1 落地页转化率提 1 个点，往往比硬写几十篇科普文章快得多。</div>
+        <a class="launch" href="/seo-planner/">进入 SEO 倒推测算台 →</a>
+      </section>
+
+      <section id="writer" class="help-section" data-search>
+        <h2>✍️ 智能写作与 GSC 流量词库（已合一）</h2>
+        <p class="lead">原“深度写作”与“GSC 流量 Copilot”现已合并到同一个工作台，选词、写稿、AI 对话改稿无需来回跳转。</p>
+        <ol class="steps">
+          <li>在左侧切换“📊 GSC & 竞品词库”，支持 OAuth 直连 GSC、上传 GSC/Semrush CSV 或用 AI 智能推荐优先词。</li>
+          <li>点击词库中的“生成初稿”或批量建稿，直接进入“✍️ 双模写作与协作者”。</li>
+          <li>左侧可在富文本与 Markdown 模式自由切换；右侧可切换“实时排版预览”或“🤖 AI 写作协作者”对话改稿。</li>
+          <li>完成后支持一键复制微信公众号/Word 排版，或导出 Markdown / Word 文档。</li>
+        </ol>
+        <div class="tip"><strong>兼容说明：</strong>旧链接 <code>/copilot/</code>（含 Google OAuth 回调地址）会自动无损跳转至 <code>/writer/</code>，原有本地文章与词库数据 100% 保留。</div>
+        <a class="launch" href="/writer/">进入智能写作台 →</a>
+      </section>
+
+      <section id="health" class="help-section" data-search>
+        <h2>🛡️ 全站内容与 GEO 健检</h2>
+        <p class="lead">适合排查整站旧文章质量、AI 搜索爬虫准入与待人工核实的风险项。</p>
+        <ol class="steps">
+          <li>点“+ 新建全站健检”，输入网站主域名或 Sitemap 地址（支持按多语言分区和文章/落地页筛选），或上传本地 HTML/MD。</li>
+          <li>查看灯号分布与分数直方图，点击任意落后指标即可在下表筛选对应问题页面。</li>
+          <li>点开右侧诊断抽屉，分别查看<strong>GEO 编辑评分</strong>（孤立统计数字不再虚高加分）、<strong>技术证据</strong>（HTML/Schema/爬虫准入）与<strong>待核验项</strong>（区分 HTTP 抓取正常与 Google 实际收录、揪出无出处数字断言）。</li>
+          <li>在抽屉顶部可一键“✨ 生成原语种改写稿”或点“✍️ 送入写作台改稿”继续深度编辑。</li>
+        </ol>
+        <a class="launch" href="/health-check/">进入全站健检 →</a>
+      </section>
+
+      <section id="gsc-boost" class="help-section" data-search>
+        <h2>📈 GSC 流量提权与内容诊断器</h2>
+        <p class="lead">适合把 Search Console 的导出报表直接转成可落地的“高性价比提权任务清单”，不再盲目猜选题。</p>
+        <ol class="steps">
+          <li>点“导入 GSC CSV”上传包含 <code>Page / Query / Clicks / Impressions / CTR / Position</code> 的报表（支持中英文表头），或点“从写作台导入已同步词库”。</li>
+          <li>在顶部切换数据时间窗口（90 天 / 28 天），系统自动按互斥优先级归类为：<strong>内耗排查（抢排名）</strong>、<strong>TDK 改写（前 5 没点击）</strong>、<strong>新页面机会</strong> 与 <strong>临门一脚提权（4–20 名）</strong>。</li>
+          <li>按“优先级得分”或“预估月增点击”排序，点击任意一行滑出右侧执行动作抽屉。</li>
+          <li>可点“✨ 用主站 AI 深度定制方案”生成针对性改写建议，或直接点“✍️ 送入写作台”写支点文章、“🛡️ 送去全站健检诊断此页”。</li>
+        </ol>
+        <a class="launch" href="/gsc-boost/">进入流量提权 →</a>
+      </section>
+
+      <section id="media" class="help-section" data-search>
+        <h2>🎬 图片与视频剪辑工坊</h2>
+        <p class="lead">客户最常用的是压缩、9:16 裁剪、多段拼接和画中画。先选工坊，再导入素材，最后预览导出。</p>
+        <div class="recipe-grid">
+          <article class="recipe"><h3>手机视频太大</h3><p>点“压缩” → 导入 MP4 → 先用默认参数 → 预览体积 → 下载。看不懂码率就不要乱改。</p></article>
+          <article class="recipe"><h3>横屏改抖音竖屏</h3><p>点“裁剪” → 选 9:16 → 拖动画面保住人物主体 → 截取需要的时间段 → 导出。</p></article>
+          <article class="recipe"><h3>多段视频合成一个</h3><p>点“拼接” → 按播放顺序导入 → 分别剪掉开头结尾废片 → 调整顺序 → 合并导出。</p></article>
+          <article class="recipe"><h3>做解说画中画</h3><p>点“特效” → 主视频放底层 → 添加副视频/LOGO → 拖到合适位置 → 需要时加滤镜和花字 → 导出。</p></article>
+          <article class="recipe"><h3>图片去水印/杂物</h3><p>点“去水印” → 导入图片 → 框住要消除的区域 → 开始修补 → 不自然就缩小选区分几次处理。</p></article>
+          <article class="recipe"><h3>做小红书九宫格</h3><p>点“拼图” → 选 4/9 宫格 → 导入图片 → 调间距、圆角和背景 → 下载成图。</p></article>
+        </div>
+        <div class="tip"><strong>大视频提示：</strong>导出需要时间，页面不要关闭。部分视频任务由服务器 FFmpeg 处理；若一直卡住，先用“压缩”减小体积，再剪辑。</div>
+        <a class="launch" href="/media/">进入媒体工坊 →</a>
+      </section>
+
+      <section id="prompt" class="help-section" data-search>
+        <h2>🎨 图片/视频提示词反推</h2>
+        <p class="lead">适合拿参考图或视频画面，反推出 Midjourney、SDXL、Flux、Runway 等可继续修改的提示词。</p>
+        <ol class="steps">
+          <li>点“API 配置中心”，选择支持看图的多模态模型并填写 Key。</li>
+          <li>拖入图片；视频会先抽取关键帧，视频越长等待越久。</li>
+          <li>查看中文提示词、英文提示词、优化建议和负面词，不满意就根据用途补充“主体、风格、镜头、光线”。</li>
+          <li>单条复制，或批量导出 TXT / JSON 保存。</li>
+        </ol>
+        <div class="tip"><strong>小技巧：</strong>参考图主体越清楚，反推越准。视频最好先裁到真正需要分析的 5～20 秒。</div>
+        <a class="launch" href="/prompt/">进入提示词反推 →</a>
+      </section>
+
+      <section id="faq" class="help-section" data-search>
+        <h2>🧯 常见问题</h2>
+        <details><summary>为什么 AI 功能提示未配置或请求失败？</summary><p>先检查 API 服务商、模型名和 Key。使用自定义中转域名时，服务器还需要把该域名加入允许列表。Key 有余额、模型支持当前能力也很重要。</p></details>
+        <details><summary>文章或关键词为什么换个浏览器就没有了？</summary><p>当前版本的数据主要存在浏览器本地，不是账号云同步。请在原浏览器使用，并定期导出重要文章和报告。</p></details>
+        <details><summary>视频导出一直转圈怎么办？</summary><p>先等一会儿，不要关页面；再尝试缩短片段或压缩原视频。仍失败时，换 MP4/H.264 素材并刷新重试。</p></details>
+        <details><summary>网页素材识别不到图片怎么办？</summary><p>目标网站可能防抓取、需要登录或不允许跨域访问。可把素材下载到本地，再从本地视频/图片入口导入。</p></details>
+        <details><summary>手头暂时还没有关键词 CSV，能先用询盘倒推测算台吗？</summary><p>可以。展开左侧“手填汇总搜索量推演”填入预估的三层总搜索量即可快速沙盘推演；即使完全不填词库，系统也会按 60/30/10 降级比例估算所需流量与页面数（同时将市场天花板标为灰灯提醒待核实）。</p></details>
+        <details><summary>手机上能用吗？</summary><p>写作、查看和轻量图片处理可以；大视频剪辑更建议用电脑 Chrome 或 Edge，并保持页面处于打开状态。</p></details>
+      </section>
+    </main>
+  </div>
+
+  <footer>PotSEO 使用帮助中心 · 按目标找工具，照步骤完成任务</footer>
+  <script src="/help/help.js"></script>
+</body>
+</html>

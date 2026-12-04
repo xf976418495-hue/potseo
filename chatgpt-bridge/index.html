@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT 订阅直连 - PotSEO Matrix Hub</title>
+  <link rel="stylesheet" href="/global-theme.css" />
+  <link rel="stylesheet" href="/global-header.css" />
+  <style>
+    :root {
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--color-bg, #f8fafc);
+      color: var(--color-text-main, #0f172a);
+    }
+    .bridge-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    .hero-card {
+      background: var(--color-surface, #ffffff);
+      border: 1px solid var(--color-border, #e2e8f0);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: var(--color-shadow-sm, 0 4px 16px rgba(15, 23, 42, 0.05));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #059669;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .hero-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--color-text-sub, #475569);
+      max-width: 720px;
+      line-height: 1.6;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--color-border, #e2e8f0);
+      background: var(--color-surface-card, #f8fafc);
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .status-dot.online { background: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18); }
+    .status-dot.warn { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18); }
+    .status-dot.offline { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .panel {
+      background: var(--color-surface, #ffffff);
+      border: 1px solid var(--color-border, #e2e8f0);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--color-shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.04));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--color-primary-gradient, linear-gradient(135deg, #2563eb, #1d4ed8));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .muted {
+      font-size: 12.5px;
+      color: var(--color-text-muted, #64748b);
+      line-height: 1.55;
+      margin: 0;
+    }
+    .field-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .input {
+      flex: 1;
+      min-width: 180px;
+      background: var(--color-surface-card, #f8fafc);
+      border: 1px solid var(--color-border, #cbd5e1);
+      color: var(--color-text-main, #0f172a);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .input:focus {
+      border-color: var(--color-primary, #2563eb);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--color-border, #cbd5e1);
+      background: var(--color-surface-card, #f8fafc);
+      color: var(--color-text-main, #0f172a);
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--color-primary, #2563eb);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--color-primary-gradient, linear-gradient(135deg, #2563eb, #1d4ed8));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px var(--color-primary-glow, rgba(37, 99, 235, 0.25));
+    }
+    .btn-chatgpt {
+      background: #10a37f;
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(16, 163, 127, 0.28);
+    }
+    .btn-chatgpt:hover:not(:disabled) {
+      background: #0d8f6f;
+      border-color: transparent;
+    }
+    .btn-danger {
+      color: #e11d48;
+      border-color: rgba(225, 29, 72, 0.35);
+      background: rgba(225, 29, 72, 0.06);
+    }
+    .info-box {
+      background: var(--color-surface-card, #f8fafc);
+      border: 1px solid var(--color-border, #e2e8f0);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .info-box.success {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+    .info-box.warn {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kv-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--color-surface-card, #f8fafc);
+      border: 1px solid var(--color-border, #e2e8f0);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+    .kv-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 340px;
+    }
+    .test-output {
+      min-height: 92px;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      background: var(--color-surface-card, #f8fafc);
+      border: 1px solid var(--color-border, #e2e8f0);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 99999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .guide-step {
+      background: var(--color-surface-card, #f8fafc);
+      border: 1px solid var(--color-border, #e2e8f0);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .guide-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .faq-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 10px;
+    }
+    .faq-item {
+      background: var(--color-surface-card, #f8fafc);
+      border: 1px solid var(--color-border, #e2e8f0);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .faq-item strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--color-text-main, #0f172a);
+    }
+  </style>
+</head>
+<body>
+  <main class="bridge-wrap">
+    <section class="hero-card">
+      <div>
+        <h1 class="hero-title">
+          <span>ChatGPT 订阅直连</span>
+          <span class="hero-badge">客户自有账号 · 本机加密 · 零 API 费</span>
+        </h1>
+        <p class="hero-desc">
+          通过本机轻量桥接完成 <strong>Sign in with ChatGPT</strong> 授权，直接消耗您自己的 ChatGPT Plus / Pro 订阅额度来驱动 PotSEO 智能写作台与全站 AI 模块。Token 仅加密保存在您自己电脑，绝不上传或共享给任何服务器。
+        </p>
+      </div>
+      <div class="status-pill" id="overall-status-pill">
+        <span class="status-dot offline" id="overall-status-dot"></span>
+        <span id="overall-status-text">正在检测本机桥接...</span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- STEP 1: 本地桥接连接 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="step-num">1</span>启动本机桥接服务</h2>
+          <button class="btn" id="btn-recheck" type="button">重新检测</button>
+        </div>
+        <p class="muted">
+          首次使用请在本机启动桥接程序。桥接依赖 Node.js 18 或更新版本，默认监听回环地址 <code>127.0.0.1</code>。
+        </p>
+
+        <div class="field-row">
+          <input class="input" id="bridge-origin-input" value="http://127.0.0.1:19823" placeholder="http://127.0.0.1:19823" />
+          <a class="btn btn-primary" href="/chatgpt-bridge/downloads/potseo-chatgpt-bridge.zip?v=20261202-5" download="potseo-chatgpt-bridge.zip">下载桥接源码 (.zip)</a>
+        </div>
+
+        <div class="info-box warn" id="bridge-offline-guide">
+          <strong>启动步骤</strong><br />
+          1. 安装 Node.js，下载并解压桥接源码。<br />
+          2. Windows 用户双击解压目录里的 <code>start-bridge.bat</code>。macOS 和 Linux 用户运行 <code>bash start-bridge.sh</code>。<br />
+          3. 保持终端窗口运行，点击右上角「重新检测」即可自动连接。
+        </div>
+
+        <div class="info-box success" id="bridge-online-box" style="display: none;">
+          <strong>本机桥接已在线</strong>（<code id="bridge-version-text">v1.0.0</code>）<br />
+          本地兼容端点：<code id="bridge-base-url-inline">http://127.0.0.1:19823/v1</code>
+        </div>
+      </section>
+
+      <!-- STEP 2: 代理与 Sign in with ChatGPT -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="step-num">2</span>代理配置与 ChatGPT 授权</h2>
+          <button class="btn btn-danger" id="btn-logout" type="button" style="display: none;">退出授权</button>
+        </div>
+        <p class="muted">
+          国内网络需确保本机代理已开启（如 Clash <code>127.0.0.1:7890</code>）。若留空将自动尝试读取系统代理；建议先点「测试连通」。
+        </p>
+
+        <div class="field-row">
+          <input class="input" id="proxy-input" placeholder="留空自动探测系统代理，或填 http://127.0.0.1:7890" />
+          <button class="btn" id="btn-save-proxy" type="button" disabled>保存</button>
+          <button class="btn" id="btn-test-network" type="button" disabled>测试连通</button>
+        </div>
+        <p class="muted" id="proxy-status-hint">当前代理状态：等待桥接连接...</p>
+
+        <div class="info-box success" id="auth-user-box" style="display: none;">
+          <strong>已授权 ChatGPT 账号：</strong><span id="auth-user-email">-</span><br />
+          <span style="font-size: 12px; opacity: 0.85;">
+            如需调整本应用可用的订阅额度上限，可前往
+            <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary, #2563eb);">chatgpt.com/settings/usage</a>。
+          </span>
+        </div>
+
+        <div class="field-row">
+          <button class="btn btn-chatgpt" id="btn-sign-in" type="button" disabled style="flex: 1; padding: 11px 18px; font-size: 14px;">
+            Sign in with ChatGPT（同屏授权）
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <!-- STEP 3: 一键接入写作系统 + 本地个人中转站 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="step-num">3</span>一键接入 PotSEO 写作系统</h2>
+        </div>
+        <p class="muted">
+          授权完成后，点击下方按钮即可将本机 ChatGPT 订阅通道设为全站默认模型（智能写作台、全站健检等模块直接生效，且浏览器直连本机，不经过公网代理）。
+        </p>
+
+        <div class="field-row">
+          <select class="input" id="model-select">
+            <option value="gpt-5.4">GPT-5.4</option>
+            <option value="gpt-5.2">GPT-5.2</option>
+            <option value="gpt-5.1">GPT-5.1</option>
+            <option value="gpt-5">GPT-5</option>
+            <option value="gpt-5-mini">GPT-5 Mini</option>
+            <option value="o4-mini">o4-mini</option>
+            <option value="o3">o3</option>
+            <option value="gpt-4.1">GPT-4.1</option>
+            <option value="gpt-4o">GPT-4o</option>
+            <option value="__custom__">自定义模型标识...</option>
+          </select>
+          <button class="btn" id="btn-refresh-models" type="button" disabled>刷新最新模型</button>
+          <button class="btn btn-primary" id="btn-apply-global" type="button" disabled>一键设为全局写作模型</button>
+          <a class="btn" href="/writer/">前往智能写作台 →</a>
+        </div>
+
+        <div class="field-row" id="custom-model-row" style="display: none;">
+          <input class="input" id="custom-model-input" placeholder="手动输入任意模型 ID，例如 gpt-5.4、gpt-5.6、o4-mini" />
+        </div>
+        <p class="muted" id="models-source-hint" style="margin-top:-6px;"></p>
+
+        <div class="kv-list" id="local-relay-info" style="display: none;">
+          <div class="kv-item">
+            <span><strong>个人中转 Base URL</strong></span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="kv-val" id="relay-base-url">-</span>
+              <button class="btn" type="button" id="btn-copy-url" style="padding:4px 10px;font-size:12px;">复制</button>
+            </div>
+          </div>
+          <div class="kv-item">
+            <span><strong>本地配对 API Key</strong></span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="kv-val" id="relay-api-key">-</span>
+              <button class="btn" type="button" id="btn-copy-key" style="padding:4px 10px;font-size:12px;">复制</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 实时测试面板 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">实时流式对话测试</h2>
+        </div>
+        <p class="muted">直接向本机桥接发送一条标准 <code>/v1/chat/completions</code> 流式请求，验证 ChatGPT 订阅额度是否畅通。</p>
+        <div class="field-row">
+          <input class="input" id="test-prompt-input" value="用两句话介绍一下如何写出高转化的 SEO 标题。" placeholder="输入测试提示词..." />
+          <button class="btn btn-primary" id="btn-run-test" type="button" disabled>发送测试</button>
+        </div>
+        <div class="test-output" id="test-output">等待连接并授权后可在此测试实时流式输出...</div>
+      </section>
+    </div>
+
+    <!-- 常驻新手教程与 FAQ -->
+    <section class="panel" id="usage-guide-section" style="margin-top: 18px;">
+      <div class="panel-header">
+        <h2 class="panel-title">新手 4 步上手教程（免装环境 · 1 分钟跑通）</h2>
+        <span class="muted">本教程常驻显示，随时可查阅</span>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-step">
+          <div class="guide-step-head"><span class="step-num">1</span>下载并双击启动</div>
+          <p class="muted">Windows 用户点击上方 <strong>「Windows 免安装版 (.zip)」</strong>（已内置运行环境，无需装 Node.js），解压后双击 <code>start-bridge.bat</code>，<strong>保持弹出的黑窗口不要关闭</strong>。</p>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-head"><span class="step-num">2</span>确认代理连通</div>
+          <p class="muted">确保电脑已开启能访问 ChatGPT 的代理软件（如 Clash 默认 <code>127.0.0.1:7890</code>）。若自动探测未识别，在步骤 2 填入代理地址点「保存」，再点「测试连通」。</p>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-head"><span class="step-num">3</span>一键同屏授权</div>
+          <p class="muted">点击绿色按钮 <strong>「Sign in with ChatGPT」</strong>，在弹出的官方页面直接用您的 ChatGPT Plus / Pro 账号点同意授权，完成后自动返回本页并亮绿灯。</p>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-head"><span class="step-num">4</span>一键接入写文</div>
+          <p class="muted">在步骤 3 选择最新模型（如 <code>GPT-6.2-Sol</code>），点击 <strong>「一键设为全局写作模型」</strong>，随后点「前往智能写作台」即可直接消耗自己的订阅额度写文。</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 6px;">
+        <h3 style="margin: 0 0 10px; font-size: 14px; font-weight: 700;">常见问题 FAQ</h3>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>Q1：下次重启电脑后还要重新登录吗？</strong>
+            不用。下次使用只需再次双击 <code>start-bridge.bat</code> 启动黑窗口即可，本机加密保存的 ChatGPT 授权会自动恢复。
+          </div>
+          <div class="faq-item">
+            <strong>Q2：Chrome 提示「允许访问本地网络设备」怎么办？</strong>
+            请点击 <strong>允许</strong>。网页需要连接您本机的 <code>127.0.0.1:19823</code> 桥接端口才能通信。
+          </div>
+          <div class="faq-item">
+            <strong>Q3：提示 429 额度已达上限怎么处理？</strong>
+            这是单应用订阅额度占比达到上限，前往 <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary, #2563eb);">chatgpt.com/settings/usage</a> 调高本应用的额度比例，或稍后再试。
+          </div>
+          <div class="faq-item">
+            <strong>Q4：账号安全吗？会和别人共用吗？</strong>
+            100% 仅限您本人使用。OAuth 凭证使用 AES-256 加密保存在您自己电脑，所有 AI 请求直接从您本机发往 OpenAI，不经过任何中转服务器。
+          </div>
+          <div class="faq-item">
+            <strong>Q5：如何给其他软件当作个人中转站？</strong>
+            复制步骤 3 中的「个人中转 Base URL」和「本地配对 API Key」，填入任意支持自定义 OpenAI 接口的本地客户端即可使用。
+          </div>
+          <div class="faq-item">
+            <strong>Q6：为什么步骤 1 下载后运行报错或看不到最新模型？</strong>
+            请确认下载的是最新版「Windows 免安装版」，关闭之前旧的黑窗口，删掉旧解压目录重新解压启动即可。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/global-theme.js"></script>
+  <script src="/global-header.js"></script>
+  <script>
+    (function () {
+      const STORAGE_BRIDGE_ORIGIN_KEY = 'potseo_chatgpt_bridge_origin';
+      const SETTINGS_KEY = 'seo_writer_settings';
+
+      const $ = (id) => document.getElementById(id);
+      const bridgeOriginInput = $('bridge-origin-input');
+      const overallDot = $('overall-status-dot');
+      const overallText = $('overall-status-text');
+      const offlineGuide = $('bridge-offline-guide');
+      const onlineBox = $('bridge-online-box');
+      const versionText = $('bridge-version-text');
+      const baseUrlInline = $('bridge-base-url-inline');
+
+      const proxyInput = $('proxy-input');
+      const proxyHint = $('proxy-status-hint');
+      const btnSaveProxy = $('btn-save-proxy');
+      const btnTestNetwork = $('btn-test-network');
+      const btnSignIn = $('btn-sign-in');
+      const btnLogout = $('btn-logout');
+      const authUserBox = $('auth-user-box');
+      const authUserEmail = $('auth-user-email');
+
+      const modelSelect = $('model-select');
+      const customModelRow = $('custom-model-row');
+      const customModelInput = $('custom-model-input');
+      const modelsSourceHint = $('models-source-hint');
+      const btnRefreshModels = $('btn-refresh-models');
+      const btnApplyGlobal = $('btn-apply-global');
+      const localRelayInfo = $('local-relay-info');
+      const relayBaseUrl = $('relay-base-url');
+      const relayApiKey = $('relay-api-key');
+      const btnCopyUrl = $('btn-copy-url');
+      const btnCopyKey = $('btn-copy-key');
+
+      const testPromptInput = $('test-prompt-input');
+      const btnRunTest = $('btn-run-test');
+      const testOutput = $('test-output');
+      const toastEl = $('toast');
+
+      let bridgeState = null;
+      let pollTimer = null;
+
+      const savedOrigin = localStorage.getItem(STORAGE_BRIDGE_ORIGIN_KEY);
+      if (savedOrigin) bridgeOriginInput.value = savedOrigin;
+
+      function getBridgeOrigin() {
+        const val = (bridgeOriginInput.value || 'http://127.0.0.1:19823').trim().replace(/\/+$/, '');
+        localStorage.setItem(STORAGE_BRIDGE_ORIGIN_KEY, val);
+        return val;
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function renderOffline(errMsg) {
+        bridgeState = null;
+        overallDot.className = 'status-dot offline';
+        overallText.textContent = '本机桥接未运行';
+        offlineGuide.style.display = 'block';
+        onlineBox.style.display = 'none';
+        authUserBox.style.display = 'none';
+        localRelayInfo.style.display = 'none';
+        btnLogout.style.display = 'none';
+
+        btnSaveProxy.disabled = true;
+        btnTestNetwork.disabled = true;
+        btnSignIn.disabled = true;
+        btnRefreshModels.disabled = true;
+        btnApplyGlobal.disabled = true;
+        btnRunTest.disabled = true;
+        modelsSourceHint.textContent = '';
+        proxyHint.textContent = errMsg ? `无法连接本机桥接：${errMsg}` : '当前代理状态：等待本机桥接启动...';
+      }
+
+      function getSelectedModel() {
+        if (modelSelect.value === '__custom__') {
+          return customModelInput.value.trim() || 'gpt-5.4';
+        }
+        return modelSelect.value || 'gpt-5.4';
+      }
+
+      function populateModels(modelsList, source) {
+        if (!Array.isArray(modelsList) || modelsList.length === 0) return;
+        const prev = modelSelect.value;
+        modelSelect.innerHTML = '';
+        const normalized = modelsList.map((m) =>
+          typeof m === 'string' ? { id: m, label: m } : { id: m.id, label: m.label || m.id }
+        );
+        normalized.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = m.label;
+          modelSelect.appendChild(opt);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = '自定义模型标识...';
+        modelSelect.appendChild(customOpt);
+
+        if (prev === '__custom__' || normalized.some((m) => m.id === prev)) {
+          modelSelect.value = prev;
+        }
+        customModelRow.style.display = modelSelect.value === '__custom__' ? 'flex' : 'none';
+
+        if (source === 'live' || source === 'live-cache') {
+          modelsSourceHint.textContent = `已从 OpenAI 实时同步当前账号可用模型（共 ${normalized.length} 个）。`;
+        } else if (source === 'fallback') {
+          modelsSourceHint.textContent = '暂使用最新内置预设列表，可点击「刷新最新模型」重试或选「自定义模型标识...」。';
+        } else {
+          modelsSourceHint.textContent = '登录后将自动从 OpenAI 拉取您当前账号实际可用的最新模型列表。';
+        }
+      }
+
+      modelSelect.addEventListener('change', () => {
+        customModelRow.style.display = modelSelect.value === '__custom__' ? 'flex' : 'none';
+      });
+
+      function renderOnline(data) {
+        bridgeState = data;
+        offlineGuide.style.display = 'none';
+        onlineBox.style.display = 'block';
+        versionText.textContent = `v${data.version || '1.0.0'}`;
+        baseUrlInline.textContent = data.baseUrl;
+
+        btnSaveProxy.disabled = false;
+        btnTestNetwork.disabled = false;
+        btnSignIn.disabled = false;
+
+        if (!proxyInput.matches(':focus')) {
+          proxyInput.value = data.proxy?.configured || '';
+        }
+        const effective = data.proxy?.effective || '未检测到（直连）';
+        const detected = data.proxy?.systemDetected ? `系统自动探测到 ${data.proxy.systemDetected}` : '未检测到系统代理';
+        proxyHint.textContent = `当前生效代理：${effective}（${detected}）`;
+
+        populateModels(data.models, data.modelsSource);
+
+        localRelayInfo.style.display = 'flex';
+        relayBaseUrl.textContent = data.baseUrl;
+        relayApiKey.textContent = data.localApiKey;
+
+        if (data.authenticated) {
+          overallDot.className = 'status-dot online';
+          overallText.textContent = `已授权：${data.user?.email || data.user?.name || 'ChatGPT 会员'}`;
+          authUserBox.style.display = 'block';
+          authUserEmail.textContent = data.user?.email || data.user?.name || '已登录 ChatGPT 账号';
+          btnLogout.style.display = 'inline-flex';
+          btnSignIn.textContent = '重新授权 / 切换 ChatGPT 账号';
+          btnRefreshModels.disabled = false;
+          btnApplyGlobal.disabled = false;
+          btnRunTest.disabled = false;
+        } else {
+          overallDot.className = 'status-dot warn';
+          overallText.textContent = '桥接在线 · 待登录 ChatGPT';
+          authUserBox.style.display = 'none';
+          btnLogout.style.display = 'none';
+          btnSignIn.textContent = 'Sign in with ChatGPT（同屏授权）';
+          btnRefreshModels.disabled = true;
+          btnApplyGlobal.disabled = true;
+          btnRunTest.disabled = true;
+        }
+      }
+
+      async function checkHealth(silent = false) {
+        const origin = getBridgeOrigin();
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 3000);
+          const res = await fetch(`${origin}/health`, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data.ok) throw new Error('状态异常');
+          renderOnline(data);
+        } catch (err) {
+          renderOffline(silent ? '' : err.message);
+        }
+      }
+
+      $('btn-recheck').addEventListener('click', () => {
+        showToast('正在检测本机桥接...');
+        checkHealth(false);
+      });
+
+      btnSaveProxy.addEventListener('click', async () => {
+        try {
+          const res = await fetch(`${getBridgeOrigin()}/config/proxy`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ proxyUrl: proxyInput.value.trim() })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+          showToast('代理配置已保存');
+          checkHealth(true);
+        } catch (err) {
+          showToast(`保存失败: ${err.message}`);
+        }
+      });
+
+      btnTestNetwork.addEventListener('click', async () => {
+        btnTestNetwork.disabled = true;
+        btnTestNetwork.textContent = '测试中...';
+        try {
+          const res = await fetch(`${getBridgeOrigin()}/config/test-network`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ proxyUrl: proxyInput.value.trim() || undefined })
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            showToast(`连通成功！延迟 ${data.elapsedMs}ms（${data.proxyUsed}）`);
+          } else {
+            showToast(`无法连通 OpenAI：${data.error?.message || `HTTP ${data.statusCode}`}`);
+          }
+        } catch (err) {
+          showToast(`网络测试失败：${err.message}`);
+        } finally {
+          btnTestNetwork.disabled = false;
+          btnTestNetwork.textContent = '测试连通';
+        }
+      });
+
+      btnSignIn.addEventListener('click', async () => {
+        try {
+          const res = await fetch(`${getBridgeOrigin()}/auth/start`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ returnUrl: window.location.href })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.authUrl) {
+            throw new Error(data.error?.message || '无法发起授权');
+          }
+          const popup = window.open(data.authUrl, 'potseo_chatgpt_oauth', 'width=540,height=720');
+          if (!popup) {
+            window.location.href = data.authUrl;
+            return;
+          }
+          showToast('已打开 ChatGPT 官方授权窗口，请在弹窗中完成同意...');
+          clearInterval(pollTimer);
+          let attempts = 0;
+          pollTimer = setInterval(async () => {
+            attempts += 1;
+            await checkHealth(true);
+            if ((bridgeState && bridgeState.authenticated) || attempts > 90) {
+              clearInterval(pollTimer);
+            }
+          }, 2000);
+        } catch (err) {
+          showToast(`发起授权失败：${err.message}`);
+        }
+      });
+
+      window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'potseo_chatgpt_auth_done') {
+          showToast('ChatGPT 授权成功！');
+          checkHealth(true);
+        }
+      });
+
+      btnLogout.addEventListener('click', async () => {
+        try {
+          await fetch(`${getBridgeOrigin()}/auth/logout`, { method: 'POST' });
+          showToast('已清除本机 ChatGPT 授权凭证');
+          checkHealth(true);
+        } catch (err) {
+          showToast(`退出失败：${err.message}`);
+        }
+      });
+
+      btnRefreshModels.addEventListener('click', async () => {
+        btnRefreshModels.disabled = true;
+        btnRefreshModels.textContent = '拉取中...';
+        try {
+          const res = await fetch(`${getBridgeOrigin()}/models/refresh`, { method: 'POST' });
+          const data = await res.json();
+          if (res.status === 404) {
+            showToast('本机运行的仍是旧版桥接 (v1.0.0)，请关闭旧窗口并重新下载启动新版！');
+            return;
+          }
+          if (Array.isArray(data.models)) {
+            populateModels(data.models, data.source);
+          }
+          if (data.ok) {
+            showToast(`已同步 ${data.models.length} 个最新可用模型`);
+          } else {
+            const errMsg = typeof data.error === 'string' ? data.error : (data.error?.message || '请检查代理或重新登录');
+            showToast(`实时拉取失败（已保留预设列表）：${errMsg}`);
+          }
+        } catch (err) {
+          showToast(`刷新模型失败：${err.message}（若桥接为旧版请先重启本地桥接）`);
+        } finally {
+          btnRefreshModels.disabled = false;
+          btnRefreshModels.textContent = '刷新最新模型';
+        }
+      });
+
+      btnApplyGlobal.addEventListener('click', () => {
+        if (!bridgeState) return;
+        const selectedModel = getSelectedModel();
+        let current = {};
+        try {
+          current = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        } catch {}
+        const providers = current.providers || {};
+        providers.openai = {
+          ...(providers.openai || {}),
+          apiKey: bridgeState.localApiKey,
+          apiBaseUrl: bridgeState.baseUrl,
+          modelName: selectedModel
+        };
+        const nextSettings = {
+          ...current,
+          apiType: 'openai',
+          providers
+        };
+        const serialized = JSON.stringify(nextSettings);
+        localStorage.setItem(SETTINGS_KEY, serialized);
+        localStorage.setItem('seo_workspace_global_api_config', serialized);
+        localStorage.setItem('media_compressor_ai_settings', serialized);
+        localStorage.setItem('gsc_seo_copilot_settings', serialized);
+        window.dispatchEvent(new Event('storage'));
+        window.dispatchEvent(new CustomEvent('app_api_config_changed', { detail: nextSettings }));
+        if (window.updateGlobalApiStatus) window.updateGlobalApiStatus();
+        showToast(`已切换全局模型为 ChatGPT 本地直连 (${selectedModel})！`);
+      });
+
+      btnCopyUrl.addEventListener('click', async () => {
+        if (!bridgeState) return;
+        await navigator.clipboard.writeText(bridgeState.baseUrl);
+        showToast('已复制本地 Base URL');
+      });
+
+      btnCopyKey.addEventListener('click', async () => {
+        if (!bridgeState) return;
+        await navigator.clipboard.writeText(bridgeState.localApiKey);
+        showToast('已复制本地配对 API Key');
+      });
+
+      btnRunTest.addEventListener('click', async () => {
+        if (!bridgeState) return;
+        const prompt = testPromptInput.value.trim();
+        if (!prompt) return;
+
+        btnRunTest.disabled = true;
+        testOutput.textContent = '正在请求 ChatGPT 订阅通道...';
+        try {
+          const res = await fetch(`${bridgeState.baseUrl}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${bridgeState.localApiKey}`
+            },
+            body: JSON.stringify({
+              model: getSelectedModel(),
+              stream: true,
+              messages: [{ role: 'user', content: prompt }]
+            })
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText}`);
+          }
+
+          testOutput.textContent = '';
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split(/\r?\n/);
+            buffer = lines.pop() || '';
+            for (const line of lines) {
+              if (!line.startsWith('data:')) continue;
+              const payload = line.slice(5).trim();
+              if (!payload || payload === '[DONE]') continue;
+              try {
+                const evt = JSON.parse(payload);
+                const delta = evt.choices?.[0]?.delta?.content;
+                if (delta) testOutput.textContent += delta;
+              } catch {}
+            }
+          }
+          if (!testOutput.textContent) {
+            testOutput.textContent = '（请求完成，但未返回文本内容）';
+          }
+        } catch (err) {
+          testOutput.textContent = `测试失败：${err.message}`;
+        } finally {
+          btnRunTest.disabled = false;
+        }
+      });
+
+      checkHealth(true);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GSC 流量提权与内容诊断器 — PotSEO 内容增长中枢</title>
+  <link rel="stylesheet" href="/global-theme.css" />
+  <link rel="stylesheet" href="/global-header.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="/global-theme.js"></script>
+</head>
+<body>
+  <script src="/global-header.js"></script>
+
+  <!-- 模块子工具栏 -->
+  <div class="gb-subbar">
+    <div class="gb-subbar-inner">
+      <div class="gb-subbar-left">
+        <div class="gb-brand">
+          <span class="gb-brand-dot"></span>
+          <span>GSC 流量提权诊断器</span>
+        </div>
+        <div class="gb-dataset-switcher">
+          <select id="datasetSelect" title="切换已导入的 GSC 诊断数据集"></select>
+          <button id="deleteDatasetBtn" type="button" class="gb-icon-btn" title="删除当前数据集" aria-label="删除当前数据集">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6M14 11v6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="gb-subbar-right">
+        <div class="gb-time-switch" role="group" aria-label="时间窗口切换">
+          <button id="btnTime90" type="button" class="gb-time-btn active" data-days="90">近 90 天（推荐）</button>
+          <button id="btnTime28" type="button" class="gb-time-btn" data-days="28">近 28 天对比</button>
+        </div>
+
+        <button id="syncWriterGscBtn" type="button" class="gb-btn gb-btn-outline" title="直接读取写作台已通过 OAuth 同步的 GSC 词库数据">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span>直连同步 GSC 词库</span>
+        </button>
+
+        <button id="openImportBtn" type="button" class="gb-btn gb-btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>导入 GSC CSV</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="gb-container">
+    <!-- 说明提示条 -->
+    <div id="introBanner" class="gb-intro-banner">
+      <div class="gb-intro-left">
+        <span class="gb-intro-icon">i</span>
+        <p>
+          <strong>告别盲猜“权重分”：</strong>基于 GSC 真实展示、排名与 CTR 缺口计算
+          <strong>「优化机会分 (0–100)」</strong>与<strong>「预估月增点击」</strong>，精准输出补页、加内链、改 TDK 或合并权重的执行清单，并支持一键送入写作台开写或送去全站健检。
+        </p>
+      </div>
+      <button id="closeIntroBtn" type="button" class="gb-text-btn">知道了</button>
+    </div>
+
+    <!-- 4 张核心 KPI 卡片 -->
+    <section class="gb-kpi-grid">
+      <div class="gb-kpi-card">
+        <div class="gb-kpi-top">
+          <span>已分析核心词页对</span>
+          <span class="gb-kpi-icon neutral">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+          </span>
+        </div>
+        <div class="gb-kpi-val-row">
+          <span id="kpiTotalPairs" class="gb-kpi-num">0</span>
+          <span class="gb-kpi-unit">条有效 Query×URL</span>
+        </div>
+        <div id="kpiTimeHint" class="gb-kpi-hint">基于近 90 天 GSC 过滤低展示噪音</div>
+      </div>
+
+      <div class="gb-kpi-card">
+        <div class="gb-kpi-top">
+          <span>高优待优化机会</span>
+          <span class="gb-kpi-icon warn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </span>
+        </div>
+        <div class="gb-kpi-val-row">
+          <span id="kpiHighPriority" class="gb-kpi-num">0</span>
+          <span class="gb-kpi-pill warn">机会分 &ge; 70</span>
+        </div>
+        <div class="gb-kpi-hint">按提权 ROI 与执行杠杆自动排序</div>
+      </div>
+
+      <div class="gb-kpi-card highlight-green">
+        <div class="gb-kpi-top">
+          <span>预估可新增月点击</span>
+          <span class="gb-kpi-icon pass">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+              <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+          </span>
+        </div>
+        <div class="gb-kpi-val-row">
+          <span id="kpiEstimatedClicks" class="gb-kpi-num pass">+0</span>
+          <span class="gb-kpi-unit">次 / 月</span>
+        </div>
+        <div class="gb-kpi-hint">保守按行业前 3–5 位均值 CTR 测算</div>
+      </div>
+
+      <div class="gb-kpi-card">
+        <div class="gb-kpi-top">
+          <span>已执行待复盘任务</span>
+          <span class="gb-kpi-icon accent">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </span>
+        </div>
+        <div class="gb-kpi-val-row">
+          <span id="kpiExecutedCount" class="gb-kpi-num accent">0</span>
+          <span class="gb-kpi-unit">/ <span id="kpiTotalTasks">0</span> 项已标记</span>
+        </div>
+        <div class="gb-kpi-hint">状态持久化保存，30 天后导入复盘涨幅</div>
+      </div>
+    </section>
+
+    <!-- 核心诊断区 -->
+    <section class="gb-board-card">
+      <div class="gb-tabs-wrap">
+        <div id="categoryTabs" class="gb-tabs-bar"></div>
+      </div>
+
+      <div class="gb-toolbar">
+        <div class="gb-search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="text" placeholder="搜索 URL 路径或核心搜索词..." />
+        </div>
+
+        <div class="gb-sort-wrap">
+          <label for="statusFilterSelect">状态：</label>
+          <select id="statusFilterSelect">
+            <option value="all">全部状态</option>
+            <option value="pending">待执行</option>
+            <option value="executed">已执行待复盘</option>
+          </select>
+
+          <label for="sortSelect">排序：</label>
+          <select id="sortSelect">
+            <option value="gain">预估增流（高 → 低）</option>
+            <option value="score">优化机会分（高 → 低）</option>
+            <option value="impressions">GSC 展示量（高 → 低）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="gb-table-wrap">
+        <table class="gb-table">
+          <thead>
+            <tr>
+              <th style="min-width: 280px;">目标页面与核心搜索词</th>
+              <th style="min-width: 205px;">GSC 核心数据</th>
+              <th style="min-width: 175px;">诊断类型</th>
+              <th style="min-width: 185px;">机会分 & 预估增流</th>
+              <th style="min-width: 130px; text-align: right;">执行动作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="gb-empty hidden">
+        <p class="gb-empty-title">当前筛选条件下暂无匹配的优化机会</p>
+        <p class="gb-empty-sub">尝试清空搜索关键词、切换标签页，或导入新的 GSC CSV 数据</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 右侧滑出执行方案抽屉 -->
+  <div id="drawerBackdrop" class="gb-backdrop hidden"></div>
+  <aside id="detailDrawer" class="gb-drawer hidden">
+    <div class="gb-drawer-header">
+      <div style="flex: 1; min-width: 0;">
+        <div class="gb-drawer-badges">
+          <span id="drawerCategoryBadge"></span>
+          <span id="drawerExecutedBadge" class="gb-done-badge hidden">✓ 已标记执行（待 30 天复盘）</span>
+          <span id="drawerAiBadge" class="gb-ai-badge hidden">✨ AI 定制方案</span>
+        </div>
+        <h2 id="drawerQuery" class="gb-drawer-query"></h2>
+        <a id="drawerUrl" href="#" target="_blank" rel="noopener" class="gb-drawer-url"></a>
+        <div class="gb-drawer-quick-actions">
+          <button id="aiRefinePlanBtn" type="button" class="gb-btn gb-btn-primary gb-btn-sm">✨ 用主站 AI 深度定制方案</button>
+          <button id="sendToHealthBtn" type="button" class="gb-btn gb-btn-outline gb-btn-sm">🛡️ 送去全站健检诊断此页</button>
+        </div>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="gb-icon-btn" title="关闭面板">✕</button>
+    </div>
+
+    <div id="drawerContent" class="gb-drawer-body"></div>
+
+    <div class="gb-drawer-footer">
+      <button id="copyPlanBtn" type="button" class="gb-btn gb-btn-outline">📋 复制执行清单</button>
+      <button id="drawerMarkBtn" type="button" class="gb-btn gb-btn-primary">标记为已执行（30 天后对比 GSC）</button>
+    </div>
+  </aside>
+
+  <!-- 导入 GSC CSV 弹窗 -->
+  <div id="importModal" class="gb-modal-overlay hidden">
+    <div class="gb-modal-card">
+      <div class="gb-modal-header">
+        <h3>导入 GSC 交叉数据 (CSV)</h3>
+        <button id="closeImportModalBtn" type="button" class="gb-icon-btn">✕</button>
+      </div>
+      <div class="gb-modal-body">
+        <div class="gb-info-box">
+          <strong>支持标准 GSC 导出格式（浏览器本地解析，不上传外部服务器）：</strong>
+          <p>请确保 CSV 包含表头：<code>Page, Query, Clicks, Impressions, CTR, Position</code>（自动兼容中英文列名，如 网页/查询/点击次数/展示次数/点击率/平均排名）。</p>
+        </div>
+
+        <div class="gb-import-opts">
+          <div class="gb-field">
+            <label for="importWindowSelect">数据时间跨度</label>
+            <select id="importWindowSelect">
+              <option value="90" selected>近 90 天（默认推荐）</option>
+              <option value="28">近 28 天</option>
+            </select>
+          </div>
+          <div class="gb-field">
+            <label for="minImpInput">最低展示过滤阈值</label>
+            <input id="minImpInput" type="number" value="100" min="10" step="10" />
+          </div>
+        </div>
+
+        <label class="gb-dropzone" id="csvDropzone">
+          <input id="csvFileInput" type="file" accept=".csv,.tsv,.txt" />
+          <div class="gb-dropzone-title">点击选择或拖拽本地 GSC CSV 文件到此处</div>
+          <div class="gb-dropzone-sub">自动清洗噪音、按 4 大互斥规则计算机会分与预估月增点击</div>
+        </label>
+
+        <div class="gb-modal-footer-links">
+          <button id="resetDemoBtn" type="button" class="gb-text-btn">恢复内置 AI + B2B 演示数据集</button>
+          <button id="cancelImportBtn" type="button" class="gb-btn gb-btn-outline gb-btn-sm">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="gb-toast-container"></div>
+
+  <script src="/help-widget.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "potseo-chatgpt-local-bridge",
+  "version": "1.0.0",
+  "description": "PotSEO 本地 ChatGPT 订阅直连桥接服务（基于 Sign in with ChatGPT 本地 OAuth + PKCE 与 Responses API 协议转译）",
+  "type": "module",
+  "main": "bridge-server.js",
+  "scripts": {
+    "start": "node bridge-server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

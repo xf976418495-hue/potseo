@@ -1,0 +1,55 @@
+# ==========================================================================
+# PotSEO Hub (.gitignore)
+# 过滤依赖包、桌面客户端构建产物、离线 FFmpeg、历史补丁压缩包与敏感文件
+# 注：保留各子模块前端 dist/ 成品，方便服务器 git pull 后免构建直接重启生效
+# ==========================================================================
+
+# 1. Node 依赖与日志
+node_modules/
+**/node_modules/
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 2. 桌面 Electron 构建产物（体积 >350MB，服务端不需要）
+**/dist_electron/
+dist-ssr/
+
+# 3. FFmpeg 离线程序与测试样例（服务器已独立安装）
+ffmpeg/
+ffmpeg-*/
+offline-ffmpeg/
+compression-sample/
+*.exe
+*.dll
+
+# 4. 历史手动补丁包与临时上传文件夹
+*.zip
+!chatgpt-bridge/downloads/potseo-chatgpt-bridge.zip
+zhipu-fix-upload/
+zhipu-1024-fix-upload/
+excel_dump.json
+excel_summary.md
+
+# 5. 私密凭证与证书（绝对禁止上传）
+ssl/
+.env
+.env.*
+*.local
+*.pem
+*.key
+*.crt
+
+# 6. 系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vercel
+.agents/
+
+# 独立开源发布目录
+/potseo-open-source/

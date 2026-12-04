@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEO 倒推测算台（询盘/订单倒推布局）— PotSEO 内容增长中枢</title>
+  <link rel="stylesheet" href="/global-theme.css" />
+  <link rel="stylesheet" href="/global-header.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="/global-theme.js"></script>
+</head>
+<body>
+  <script src="/global-header.js"></script>
+
+  <!-- 模块顶部工具栏 -->
+  <div class="sp-subbar">
+    <div class="sp-subbar-inner">
+      <div class="sp-subbar-left">
+        <div class="sp-title-group">
+          <span class="sp-brand-dot"></span>
+          <h1>询盘倒推布局 · SEO 倒推测算台</h1>
+        </div>
+
+        <div class="sp-project-bar">
+          <select id="projectSelect" class="sp-select-sm" title="切换已保存的测算方案"></select>
+          <button id="saveProjectBtn" type="button" class="sp-btn" title="将当前参数与词库保存为本地测算方案">保存方案</button>
+          <button id="deleteProjectBtn" type="button" class="sp-btn sp-icon-btn" title="删除当前保存的方案" aria-label="删除方案">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            </svg>
+          </button>
+        </div>
+
+        <select id="presetLoader" class="sp-select-sm" aria-label="快速载入演示或规格书算例">
+          <option value="">载入示例 / 标准算例...</option>
+          <option value="demo_B">演示案例 · B端激光设备（含词簇/GSC/Sitemap）</option>
+          <option value="demo_C">演示案例 · C端女靴独立站（含词簇/GSC/Sitemap）</option>
+          <option value="spec_B">规格书 3.5 标准算例 · B端 30 MQL 核验</option>
+          <option value="spec_C">规格书 4.5 标准算例 · C端 30万营收核验</option>
+          <option value="blank">清空数据 · 从零开始测算</option>
+        </select>
+      </div>
+
+      <div class="sp-subbar-right">
+        <button id="syncWorkspaceBtn" type="button" class="sp-btn" title="一键导入「智能写作台」已同步的 GSC 与 Semrush 词库">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span>同步写作台词库</span>
+        </button>
+
+        <button id="copyMdBtn" type="button" class="sp-btn">复制规划 (Markdown)</button>
+        <button id="exportMdBtn" type="button" class="sp-btn">下载报告 (.md)</button>
+        <button id="exportJsonBtn" type="button" class="sp-btn sp-btn-primary">导出 JSON 规格</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 演示数据横幅提示 -->
+  <div id="demoBar" class="sp-demo-bar">
+    <div class="sp-demo-bar-inner">
+      <div>
+        <span class="sp-demo-badge">示例模式</span>
+        <span id="demoBarText">当前展示虚构示例网站与词库，仅用于演示倒推逻辑，不代表任何真实网站。上传你自己的词库、GSC 和 Sitemap 后将自动替换。</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="clearDemoBtn" type="button" class="sp-btn sp-btn-xs">清空演示数据</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主工作区：左侧参数与数据输入 + 右侧倒推规划输出 -->
+  <div class="sp-app">
+    <aside class="sp-sidebar">
+      <div class="sp-label" style="margin-top:0;">
+        <span>业务逻辑线</span>
+        <span class="sp-hint" style="margin:0;">共用四道闸门骨架</span>
+      </div>
+      <div class="sp-seg" role="group" aria-label="业务线切换">
+        <button type="button" id="lineB" aria-pressed="true">B 端 · 有效询盘</button>
+        <button type="button" id="lineC" aria-pressed="false">C 端 · 电商订单</button>
+      </div>
+
+      <div class="sp-label"><span>参数假设档位（仅调关键敏感项）</span></div>
+      <div id="tierPills" class="sp-preset-pills"></div>
+
+      <fieldset class="sp-fieldset">
+        <legend>网站与品牌过滤</legend>
+        <label class="sp-label" for="domain">
+          <span>网站主域名</span>
+        </label>
+        <div class="sp-input-group">
+          <input id="domain" class="sp-input" placeholder="如 www.yoursite.com" />
+          <button id="fetchSitemapBtn" type="button" class="sp-btn" title="通过服务端在线探测并抓取该网站的 Sitemap URL">抓取 Sitemap</button>
+        </div>
+        <label class="sp-label" for="brands"><span>品牌词（逗号分隔，自动剔除不计入 SEO 缺口）</span></label>
+        <input id="brands" class="sp-input" placeholder="如 品牌名, brandname" />
+      </fieldset>
+
+      <fieldset class="sp-fieldset">
+        <legend>第 0–1 层 · 目标与现状</legend>
+
+        <!-- B 端目标区 -->
+        <div id="goalB">
+          <div class="sp-seg sp-seg-sm" role="group" aria-label="B端目标输入口径">
+            <button type="button" id="modeMqlBtn" aria-pressed="true">直接填目标 MQL</button>
+            <button type="button" id="modeRevBtn" aria-pressed="false">按月营收倒推</button>
+          </div>
+
+          <div id="bMqlBox">
+            <label class="sp-label" for="tMql"><span>目标月有效询盘（MQL）</span></label>
+            <input id="tMql" class="sp-input" type="number" min="0" step="1" />
+          </div>
+
+          <div id="bRevBox" class="hidden">
+            <label class="sp-label" for="bRev"><span>目标月营收（元）</span></label>
+            <input id="bRev" class="sp-input" type="number" min="0" step="10000" />
+            <div class="sp-row2">
+              <div>
+                <label class="sp-label" for="dealValue"><span>平均客单成交额</span></label>
+                <input id="dealValue" class="sp-input" type="number" min="1" step="1000" />
+              </div>
+              <div>
+                <label class="sp-label" for="closeRate"><span>线索成交率 (%)</span></label>
+                <input id="closeRate" class="sp-input" type="number" min="0.1" max="100" step="0.5" />
+              </div>
+            </div>
+          </div>
+
+          <label class="sp-label" for="curB"><span>当前月非品牌自然询盘</span></label>
+          <input id="curB" class="sp-input" type="number" min="0" step="1" />
+        </div>
+
+        <!-- C 端目标区 -->
+        <div id="goalC" class="hidden">
+          <div class="sp-row2">
+            <div>
+              <label class="sp-label" for="rev"><span>月营收目标（元）</span></label>
+              <input id="rev" class="sp-input" type="number" min="0" step="1000" />
+            </div>
+            <div>
+              <label class="sp-label" for="aov"><span>客单价 AOV（元）</span></label>
+              <input id="aov" class="sp-input" type="number" min="1" step="10" />
+            </div>
+          </div>
+          <div class="sp-row2">
+            <div>
+              <label class="sp-label" for="rep"><span>复购订单占比 (%)</span></label>
+              <input id="rep" class="sp-input" type="number" min="0" max="100" />
+            </div>
+            <div>
+              <label class="sp-label" for="bd"><span>品牌+直接访问单/月</span></label>
+              <input id="bd" class="sp-input" type="number" min="0" />
+            </div>
+          </div>
+          <label class="sp-label" for="curC"><span>当前月非品牌自然订单（平销月基线）</span></label>
+          <input id="curC" class="sp-input" type="number" min="0" />
+        </div>
+
+        <label class="sp-label" for="site"><span>站点类型（决定综合获流系数）</span></label>
+        <select id="site" class="sp-select">
+          <option value="new">新站 / 低权重（6%）</option>
+          <option value="normal" selected>常规老站（10%）</option>
+          <option value="strong">高权重 / 强品牌（15%）</option>
+        </select>
+
+        <div class="sp-row2">
+          <div>
+            <label class="sp-label" for="T"><span id="Tlbl">目标月份（第几个月）</span></label>
+            <input id="T" class="sp-input" type="number" min="1" />
+          </div>
+          <div>
+            <label class="sp-label" for="cap"><span>月上线产能（页）</span></label>
+            <input id="cap" class="sp-input" type="number" min="1" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="sp-fieldset">
+        <legend>闸门四 · 成本与对标（可不填）</legend>
+        <div class="sp-row2">
+          <div>
+            <label class="sp-label" for="cost"><span>SEO 月投入（元）</span></label>
+            <input id="cost" class="sp-input" type="number" min="0" step="500" />
+          </div>
+          <div>
+            <label class="sp-label" for="bench"><span id="benchLbl">SEM 每 MQL 成本</span></label>
+            <input id="bench" class="sp-input" type="number" min="0" step="10" />
+          </div>
+        </div>
+        <div class="sp-row2 hidden" id="costC">
+          <div>
+            <label class="sp-label" for="margin"><span>毛利率 (%)</span></label>
+            <input id="margin" class="sp-input" type="number" min="0" max="100" />
+          </div>
+          <div>
+            <label class="sp-label" for="rpc"><span>新客年复购次数</span></label>
+            <input id="rpc" class="sp-input" type="number" min="0" step="0.1" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="sp-fieldset">
+        <legend>数据源 · 词库 / GSC / Sitemap</legend>
+
+        <div class="sp-file-box">
+          <div class="sp-file-head">
+            <span>① 关键词库 CSV</span>
+            <button id="clearKwBtn" type="button" class="sp-btn sp-btn-xs hidden">移除</button>
+          </div>
+          <input id="fKw" type="file" accept=".csv,.txt,.tsv" />
+          <small class="sp-hint">支持 5118 / Ahrefs / Semrush / 百度规划师导出；需含“关键词”和“搜索量”列（日检索量自动 ×30）。</small>
+          <small id="sKw" class="sp-hint"></small>
+        </div>
+
+        <div class="sp-file-box">
+          <div class="sp-file-head">
+            <span>② GSC 表现数据 CSV</span>
+            <button id="clearGscBtn" type="button" class="sp-btn sp-btn-xs hidden">移除</button>
+          </div>
+          <input id="fGsc" type="file" accept=".csv,.txt,.tsv" />
+          <small class="sp-hint">推荐“查询 × 网页”交叉明细（可判错配 P0 与快赢页）；纯“查询”表也可诊断排名与 CTR。</small>
+          <label class="sp-label" for="days"><span>GSC 数据覆盖天数</span></label>
+          <input id="days" class="sp-input" type="number" min="1" value="90" />
+          <small id="sGsc" class="sp-hint"></small>
+        </div>
+
+        <div class="sp-file-box">
+          <div class="sp-file-head">
+            <span>③ Sitemap.xml 或 URL 列表</span>
+            <button id="clearMapBtn" type="button" class="sp-btn sp-btn-xs hidden">移除</button>
+          </div>
+          <input id="fMap" type="file" accept=".xml,.txt,.csv" />
+          <small class="sp-hint">用于盘点现有目录占比与揪出“僵尸页”；也可点击上方域名旁「抓取 Sitemap」自动拉取。</small>
+          <small id="sMap" class="sp-hint"></small>
+        </div>
+
+        <!-- 手填汇总搜索量模式（无 CSV 明细时做快速沙盘推演） -->
+        <details id="manualSummaryBox" class="sp-details">
+          <summary>手填汇总搜索量推演（无 CSV 明细时可选）</summary>
+          <small class="sp-hint">尚未导出关键词 CSV 时，可直接填入三层总搜索量与可用候选簇数进行沙盘测算（上传 CSV 后自动以真实词簇为准）。</small>
+          <label class="sp-label"><span>各层月总搜索量 V（L1 / L2 / L3）</span></label>
+          <div class="sp-row3">
+            <input id="mv1" class="sp-input" type="number" min="0" placeholder="L1" />
+            <input id="mv2" class="sp-input" type="number" min="0" placeholder="L2" />
+            <input id="mv3" class="sp-input" type="number" min="0" placeholder="L3" />
+          </div>
+          <label class="sp-label"><span>存量可补月 UV（L1 / L2 / L3）</span></label>
+          <div class="sp-row3">
+            <input id="ms1" class="sp-input" type="number" min="0" placeholder="L1" />
+            <input id="ms2" class="sp-input" type="number" min="0" placeholder="L2" />
+            <input id="ms3" class="sp-input" type="number" min="0" placeholder="L3" />
+          </div>
+          <label class="sp-label"><span>可用未覆盖簇/候选数（L1 / L2 / L3）</span></label>
+          <div class="sp-row3">
+            <input id="mc1" class="sp-input" type="number" min="0" placeholder="L1" />
+            <input id="mc2" class="sp-input" type="number" min="0" placeholder="L2" />
+            <input id="mc3" class="sp-input" type="number" min="0" placeholder="L3" />
+          </div>
+        </details>
+      </fieldset>
+
+      <details class="sp-details">
+        <summary>高级模型参数（对齐算法规格 v1.0）</summary>
+
+        <label class="sp-label" for="unmatched"><span>未命中规则词典的词默认归入</span></label>
+        <select id="unmatched" class="sp-select">
+          <option value="L1" selected>L1 采购 / 交易层（推荐）</option>
+          <option value="L2">L2 选型对比层</option>
+          <option value="L3">L3 科普内容层</option>
+        </select>
+
+        <div id="aiClassifyBox" class="hidden" style="margin-top:8px;">
+          <button id="aiClassifyBtn" type="button" class="sp-btn" style="width:100%;">
+            <span>✨ 用主站 AI 语义校准未命中词</span>
+          </button>
+          <small id="aiClassifyHint" class="sp-hint"></small>
+        </div>
+
+        <label class="sp-label"><span>各层访客转化率 %（L1 / L2 / L3）</span></label>
+        <div class="sp-row3">
+          <input id="cv1" class="sp-input" type="number" step="0.05" />
+          <input id="cv2" class="sp-input" type="number" step="0.05" />
+          <input id="cv3" class="sp-input" type="number" step="0.01" />
+        </div>
+
+        <label class="sp-label"><span>单页成熟月均 UV（L1 / L2 / L3）</span></label>
+        <div class="sp-row3">
+          <input id="up1" class="sp-input" type="number" min="1" />
+          <input id="up2" class="sp-input" type="number" min="1" />
+          <input id="up3" class="sp-input" type="number" min="1" />
+        </div>
+
+        <div class="sp-row2">
+          <div>
+            <label class="sp-label" for="M"><span>新页爬坡期 (月)</span></label>
+            <input id="M" class="sp-input" type="number" min="1" />
+          </div>
+          <div>
+            <label class="sp-label" for="kpp"><span>每页聚合词数</span></label>
+            <input id="kpp" class="sp-input" type="number" min="1" />
+          </div>
+        </div>
+
+        <div class="sp-row2">
+          <div>
+            <label class="sp-label" for="maturityTarget"><span>目标成熟度口径</span></label>
+            <select id="maturityTarget" class="sp-select">
+              <option value="1" selected>100% 完全成熟</option>
+              <option value="0.8">80% 宽松口径</option>
+            </select>
+          </div>
+          <div>
+            <label class="sp-label" for="minPagesL3"><span>L3 保底页数</span></label>
+            <input id="minPagesL3" class="sp-input" type="number" min="0" step="1" value="0" />
+          </div>
+        </div>
+
+        <!-- B 端专属高级项 -->
+        <div id="advB">
+          <div class="sp-row2">
+            <div>
+              <label class="sp-label" for="mqlr"><span>询盘有效率 (%)</span></label>
+              <input id="mqlr" class="sp-input" type="number" min="1" max="100" />
+            </div>
+            <div>
+              <label class="sp-label" for="zvu"><span>L1 零搜索量补偿</span></label>
+              <input id="zvu" class="sp-input" type="number" min="0.5" step="0.1" />
+            </div>
+          </div>
+        </div>
+
+        <!-- C 端专属高级项 -->
+        <div id="advC" class="hidden">
+          <label class="sp-label"><span>SERP 被平台/广告挤占 %（L1 / L2 / L3）</span></label>
+          <div class="sp-row3">
+            <input id="sb1" class="sp-input" type="number" min="0" max="95" />
+            <input id="sb2" class="sp-input" type="number" min="0" max="95" />
+            <input id="sb3" class="sp-input" type="number" min="0" max="95" />
+          </div>
+          <div class="sp-row2">
+            <div>
+              <label class="sp-label" for="idx"><span>新页收录率 (%)</span></label>
+              <input id="idx" class="sp-input" type="number" min="5" max="100" />
+            </div>
+            <div>
+              <label class="sp-label" for="seasonIndex"><span>旺季季节指数</span></label>
+              <input id="seasonIndex" class="sp-input" type="number" min="0.2" step="0.1" value="1" />
+            </div>
+          </div>
+          <div class="sp-row2">
+            <div>
+              <label class="sp-label" for="aovUplift"><span>AOV 提升情景 (%)</span></label>
+              <input id="aovUplift" class="sp-input" type="number" step="5" value="0" />
+            </div>
+            <div>
+              <label class="sp-label" for="cvrUplift"><span>CVR 提升情景 (%)</span></label>
+              <input id="cvrUplift" class="sp-input" type="number" step="5" value="0" />
+            </div>
+          </div>
+          <label class="sp-check-row">
+            <input id="recoAsL1" type="checkbox" checked />
+            <span>含“推荐/最好/best”且无对比词归入 L1 交易层</span>
+          </label>
+        </div>
+      </details>
+    </aside>
+
+    <!-- 右侧测算结果主面板 -->
+    <main id="out" class="sp-main"></main>
+  </div>
+
+  <div id="toastBox" class="sp-toast-box"></div>
+
+  <script src="/help-widget.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

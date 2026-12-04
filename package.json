@@ -1,0 +1,15 @@
+{
+  "name": "seo-workspace-portal",
+  "version": "1.0.0",
+  "description": "Unified workspace portal for GSC SEO Copilot and SEO Writer PWA",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-runner.js",
+    "start": "node server.js",
+    "test:themes": "node theme-contrast.test.js",
+    "test:planner": "node seo-planner.test.js"
+  },
+  "author": "",
+  "license": "ISC"
+}

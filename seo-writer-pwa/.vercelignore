@@ -1,0 +1,10 @@
+node_modules
+dist
+dist_electron
+*.zip
+*.bat
+*.exe
+.git
+.github
+dist_electron/*
+dist_electron/**/*
